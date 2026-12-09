@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Library</OutputType>
@@ -15,6 +15,11 @@
     <MetricsSupport>false</MetricsSupport>
     <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
     <XmlResolverIsNetworkingEnabledByDefault>false</XmlResolverIsNetworkingEnabledByDefault>
+    <!-- Size settings -->
+    <OptimizationPreference>Size</OptimizationPreference>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- No pdb in the published output (it was 164 MB and is never shipped) -->
+    <DebugType>none</DebugType>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,6 +28,25 @@
     </EmbeddedResource>
     <IlcArg Include="--substitution:$(MSBuildThisFileDirectory)ILLink.Substitutions.xml" />
   </ItemGroup>
+
+  <!--
+    The AOT pipeline passes the substitutions file to ILC as a raw command-line argument
+    and does not track its content as a linker input, so editing the file alone does not
+    trigger a relink. Invalidate the native intermediates whenever the file is newer than
+    the last native object.
+  -->
+  <Target Name="InvalidateAotIfSubstitutionsChanged" BeforeTargets="IlcCompile">
+    <PropertyGroup>
+      <_SubstitutionsFile>$(MSBuildThisFileDirectory)ILLink.Substitutions.xml</_SubstitutionsFile>
+      <_NativeObject>$(NativeIntermediateOutputPath)$(TargetName)$(NativeObjectExt)</_NativeObject>
+    </PropertyGroup>
+    <PropertyGroup Condition="Exists('$(_SubstitutionsFile)') and Exists('$(_NativeObject)')">
+      <_SubstitutionsStamp>$([System.IO.File]::GetLastWriteTime('$(_SubstitutionsFile)').ToString('yyyy-MM-ddTHH:mm:ss.fff'))</_SubstitutionsStamp>
+      <_NativeObjectStamp>$([System.IO.File]::GetLastWriteTime('$(_NativeObject)').ToString('yyyy-MM-ddTHH:mm:ss.fff'))</_NativeObjectStamp>
+    </PropertyGroup>
+    <Delete Condition="'$(_SubstitutionsStamp)' != '' and $([System.String]::Compare($(_SubstitutionsStamp),$(_NativeObjectStamp))) &gt; 0"
+            Files="$(NativeIntermediateOutputPath)*" />
+  </Target>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.JavaScript.NodeApi" Version="0.9.19" />
