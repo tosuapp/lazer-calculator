@@ -1,0 +1,116 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <!-- XML documentation file: feeds the NodeApi generator's binding.d.ts, like lib/native. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <RootNamespace>binding</RootNamespace>
+    <AssemblyName>lazer-calculator-wasm</AssemblyName>
+    <!-- Required by the System.Runtime.InteropServices.JavaScript JSExport source generator -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Surface .NET exceptions to JavaScript as real JS exceptions -->
+    <WasmEnableExceptionHandling>true</WasmEnableExceptionHandling>
+    <!-- Same emcc optimization flags as the frozen baseline build, kept for
+          comparable speed/size measurements. -->
+    <EmccCompileOptimizationFlag>-O3</EmccCompileOptimizationFlag>
+    <EmccLinkOptimizationFlag>-O3</EmccLinkOptimizationFlag>
+    <WasmBitcodeCompileOptimizationFlag>-O3</WasmBitcodeCompileOptimizationFlag>
+    <WasmGenerateAppBundle>true</WasmGenerateAppBundle>
+    <!-- CA1416: JSExportAttribute is marked "browser only"; this project targets browser-wasm.
+          CS1591: not every wasm-side member has XML docs (the shared surface does; those
+          feed the NodeApi generator's binding.d.ts).
+          IL2xxx/IL3xxx: trim/AOT analysis warnings from the vendored osu! code; the JSII
+          reflection path is handled by the ILLink descriptors (see ILLink.Descriptors.wasm.xml). -->
+    <NoWarn>$(NoWarn);CA1416;CS1591;IL2026;IL2055;IL2057;IL2060;IL2067;IL2070;IL2072;IL2075</NoWarn>
+  </PropertyGroup>
+
+  <!-- Browser build of the same binding surface as the Node binding (lib/native),
+       exposed through the WebAssembly JSII instead of the NodeApi generator. The shared
+       calculator sources (lib/core) are linked directly so no intermediate assembly is
+       produced; the wasm-specific code is the JSII export layer (the *Js.cs export
+       classes and WasmRuntime.cs, which also carries the bundle entry point), the
+       wire/handle internals (Internal/) and the trim stubs (Internal/WasmTrimStubs.cs).
+       The NodeApi JSExport attributes in the shared sources are compile-time markers
+       for the Node binding; the WebAssembly runtime does not interpret them. -->
+  <ItemGroup>
+    <Compile Include="..\core\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Wasm-specific linker inputs. The local descriptor file keeps the .wasm suffix so
+         its embedded resource name stays distinct from core's same-named resource in the
+         same assembly. WasmTrimStubs.cs (Internal/) is picked up by the default glob. -->
+    <EmbeddedResource Include="..\core\ILLink.Descriptors.xml">
+      <LogicalName>ILLink.Descriptors.xml</LogicalName>
+    </EmbeddedResource>
+    <!-- Wasm-only descriptors: keep the binding namespace members (the JSII proxies
+          access properties reflectively at runtime). -->
+    <EmbeddedResource Include="ILLink.Descriptors.wasm.xml">
+      <LogicalName>ILLink.Descriptors.wasm.xml</LogicalName>
+    </EmbeddedResource>
+    <IlcArg Include="--substitution:$(MSBuildThisFileDirectory)..\core\ILLink.Substitutions.xml" />
+  </ItemGroup>
+
+  <!--
+    The wasm pipeline passes the linker substitutions file to ILLink as a raw
+    command-line argument (_ExtraTrimmerArgs) and does not track its content as a
+    linker input, so editing the file alone may not trigger a relink. Invalidate the
+    linked intermediates whenever the file is newer than the last linked assembly.
+  -->
+  <Target Name="InvalidateWasmIfSubstitutionsChanged" BeforeTargets="BeforeBuild">
+    <PropertyGroup>
+      <!-- The substitutions file lives in this project directory. -->
+      <_SubstitutionsFile>$(MSBuildThisFileDirectory)ILLink.Substitutions.wasm.xml</_SubstitutionsFile>
+      <_LinkedAssembly>$(BaseIntermediateOutputPath)$(Configuration)\$(TargetFramework)\linked\osu.Game.Rulesets.Taiko.dll</_LinkedAssembly>
+    </PropertyGroup>
+    <PropertyGroup Condition="Exists('$(_SubstitutionsFile)') and Exists('$(_LinkedAssembly)')">
+      <_SubstitutionsStamp>$([System.IO.File]::GetLastWriteTime('$(_SubstitutionsFile)').ToString('yyyy-MM-ddTHH:mm:ss.fff'))</_SubstitutionsStamp>
+      <_LinkedStamp>$([System.IO.File]::GetLastWriteTime('$(_LinkedAssembly)').ToString('yyyy-MM-ddTHH:mm:ss.fff'))</_LinkedStamp>
+    </PropertyGroup>
+    <Delete Condition="'$(_SubstitutionsStamp)' != '' and $([System.String]::Compare($(_SubstitutionsStamp),$(_LinkedStamp))) &gt; 0"
+            Files="$(BaseIntermediateOutputPath)$(Configuration)\$(TargetFramework)\linked" />
+  </Target>
+
+  <ItemGroup>
+    <!-- Provides Microsoft.JavaScript.NodeApi.JSExportAttribute used by the shared sources. -->
+    <PackageReference Include="Microsoft.JavaScript.NodeApi" Version="0.9.19" />
+    <!-- Generates the TypeScript binding (d.ts) from the shared sources' NodeApi
+          JSExport attributes, the same way lib/native produces binding.d.ts. -->
+    <PackageReference Include="Microsoft.JavaScript.NodeApi.Generator" Version="0.9.19" />
+    <!-- Exclude game resources -->
+    <PackageReference Include="ppy.osu.Game.Resources" Version="2026.710.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Windows + WasmSingleFileBundle only: the WebAssembly SDK's EmitBundleObjectFiles task
+       spawns the compiler named by $(WasmClang); the SDK's in-file default (BrowserWasmApp.targets)
+       is the POSIX 'emcc' script, which Windows cannot execute. Point it at emcc.bat. -->
+  <Target Name="WasmSetEmccBat" BeforeTargets="_GenerateObjectFilesForSingleFileBundle"
+          Condition="'$(OS)' == 'Windows_NT' and '$(WasmSingleFileBundle)' == 'true'">
+    <PropertyGroup>
+      <WasmClang>$(EmscriptenUpstreamEmscriptenPath)emcc.bat</WasmClang>
+    </PropertyGroup>
+  </Target>
+
+  <!-- SDK bug (pack 10.0.15, WasmApp.Common.targets L335 vs L912): with WasmSingleFileBundle=true,
+       _WasmOutputFileName becomes the (absolute) final bundle name, but _RunWasmOptPostLink
+       prepends the intermediate directory to it and the file never exists there (the link
+       output is still dotnet.native.wasm at that point; the app builder does the final
+       naming). Point wasm-opt at the actual intermediate file instead. -->
+  <Target Name="WasmFixBundleOptPath" BeforeTargets="_RunWasmOptPostLink"
+          Condition="'$(WasmSingleFileBundle)' == 'true'">
+    <PropertyGroup>
+      <_WasmOutputFileName>dotnet.native.wasm</_WasmOutputFileName>
+    </PropertyGroup>
+  </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="../vendor/osu.Game/osu.Game.csproj" />
+    <ProjectReference Include="../vendor/osu.Game.Rulesets.Catch/osu.Game.Rulesets.Catch.csproj" />
+    <ProjectReference Include="../vendor/osu.Game.Rulesets.Mania/osu.Game.Rulesets.Mania.csproj" />
+    <ProjectReference Include="../vendor/osu.Game.Rulesets.Osu/osu.Game.Rulesets.Osu.csproj" />
+    <ProjectReference Include="../vendor/osu.Game.Rulesets.Taiko/osu.Game.Rulesets.Taiko.csproj" />
+  </ItemGroup>
+</Project>

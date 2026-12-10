@@ -1,1 +1,3 @@
 node_modules
+prebuilts/wasm32/bundle/
+prebuilts/wasm32/binding.d.ts
