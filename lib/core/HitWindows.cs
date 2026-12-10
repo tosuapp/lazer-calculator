@@ -26,7 +26,7 @@ public enum OsuHitResult
     ComboBreak = HitResult.ComboBreak,
     SliderTailHit = HitResult.SliderTailHit,
     LegacyComboIncrease = HitResult.LegacyComboIncrease,
-};
+}
 
 [JSExport]
 [method: JSExport(false)]

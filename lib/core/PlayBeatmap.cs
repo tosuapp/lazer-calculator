@@ -21,7 +21,18 @@ namespace binding;
 [JSExport]
 public class PlayBeatmap
 {
-    private readonly FlatWorkingBeatmap workingBeatmap;
+    static PlayBeatmap()
+    {
+        // Register the deterministic ruleset store before any decode. The
+        // decoder's fallback (AssemblyRulesetStore) discovers rulesets via
+        // reflection over loaded assemblies, which is unreliable in the
+        // trimmed WebAssembly bundle; without this registration a failed
+        // legacy `Mode:` lookup is swallowed by the decoder and every
+        // beatmap silently parses as osu!standard.
+        Decoder.RegisterDependencies(new CalculatorRulesetStore());
+    }
+
+    private readonly SyncWorkingBeatmap workingBeatmap;
 
     internal IBeatmap Beatmap => workingBeatmap.Beatmap;
 
@@ -34,7 +45,7 @@ public class PlayBeatmap
     /// </summary>
     public int Mode => ruleset.RulesetInfo.OnlineID;
 
-    private PlayBeatmap(FlatWorkingBeatmap workingBeatmap, Ruleset ruleset)
+    private PlayBeatmap(SyncWorkingBeatmap workingBeatmap, Ruleset ruleset)
     {
         this.workingBeatmap = workingBeatmap;
         this.ruleset = ruleset;
@@ -127,7 +138,7 @@ public class PlayBeatmap
             ruleset,
             Mods,
             ruleset.CreateDifficultyCalculator(
-                new DiffWorkingBeatmap(workingBeatmap.Beatmap, GetPlayableBeatmap())
+                new DiffWorkingBeatmap(workingBeatmap.ParsedBeatmap, GetPlayableBeatmap())
             ).CreateGradualDifficulty(Mods)
         );
     }
@@ -183,12 +194,37 @@ public class PlayBeatmap
     /// Create an hit windows instance for the beatmap with mods applied.
     /// </summary>
     public HitWindows CreateHitWindows() => new(
-        ruleset.CreateDrawableRulesetWith(
-            GetPlayableBeatmap(),
-            Mods
-        ).FirstAvailableHitWindows
+        FirstAvailableHitWindows(GetPlayableBeatmap())
         ?? osu.Game.Rulesets.Scoring.HitWindows.Empty
     );
+
+    /// <summary>
+    /// Returns the first available <c>HitWindows</c> provided by a hit object of the
+    /// converted beatmap. Mirrors <c>DrawableRuleset.FirstAvailableHitWindows</c>, but
+    /// operates on the model beatmap instead of instantiating the ruleset's drawable
+    /// ruleset: hit windows live on the converted hit objects, so the drawable chain
+    /// is not required for calculation and is kept out of the trimmed bundle.
+    /// </summary>
+    private static osu.Game.Rulesets.Scoring.HitWindows? FirstAvailableHitWindows(IBeatmap beatmap)
+    {
+        foreach (var hitObject in beatmap.HitObjects)
+        {
+            if (hitObject.HitWindows.WindowFor(osu.Game.Rulesets.Scoring.HitResult.Miss) > 0)
+            {
+                return hitObject.HitWindows;
+            }
+
+            foreach (var nested in hitObject.NestedHitObjects)
+            {
+                if (nested.HitWindows.WindowFor(osu.Game.Rulesets.Scoring.HitResult.Miss) > 0)
+                {
+                    return nested.HitWindows;
+                }
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// Parse string osu file into Beatmap
@@ -207,6 +243,6 @@ public class PlayBeatmap
         var rulesetId = beatmap.BeatmapInfo.Ruleset.OnlineID;
         var ruleset = Rulesets.FromLegacyGameMode(rulesetId) ?? throw new InvalidOperationException("Invalid ruleset: " + rulesetId);
 
-        return new(new(beatmap), ruleset);
+        return new(new SyncWorkingBeatmap((Beatmap)beatmap), ruleset);
     }
 }

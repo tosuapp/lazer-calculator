@@ -39,6 +39,8 @@ public readonly struct DifficultyAttrsData
     public double Stamina { get; init; }
     public double Rhythm { get; init; }
     public double Color { get; init; }
+    public double MonoStaminaFactor { get; init; }
+    public double ConsistencyFactor { get; init; }
     #endregion
 
     #region osu!catch
@@ -77,6 +79,8 @@ public readonly struct DifficultyAttrsData
         Rhythm = attrs.RhythmDifficulty,
         Color = attrs.ColourDifficulty,
         Reading = attrs.ReadingDifficulty,
+        MonoStaminaFactor = attrs.MonoStaminaFactor,
+        ConsistencyFactor = attrs.ConsistencyFactor,
     };
 
     internal static DifficultyAttrsData FromAttrs(DifficultyAttributes attrs) => attrs switch

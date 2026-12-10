@@ -13,6 +13,7 @@ internal sealed class DiffWorkingBeatmap : FlatWorkingBeatmap
     internal DiffWorkingBeatmap(IBeatmap beatmap, IBeatmap playableBeatmap) : base(beatmap)
     {
         this.playableBeatmap = playableBeatmap;
+        WorkingBeatmapLoad.SeedSynchronousLoad(this, beatmap);
     }
 
     // Bypass beatmap conversion logic since the beatmap is already playable state to given ruleset and mods.
