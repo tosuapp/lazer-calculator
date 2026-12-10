@@ -27,6 +27,8 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - uses: actions/checkout@v6
+        with:
+          lfs: true
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -80,6 +82,8 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - uses: actions/checkout@v6
+        with:
+          lfs: true
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -117,6 +121,8 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - uses: actions/checkout@v6
+        with:
+          lfs: true
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -162,6 +168,8 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - uses: actions/checkout@v6
+        with:
+          lfs: true
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
