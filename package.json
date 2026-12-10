@@ -1,17 +1,20 @@
 {
   "author": "storycraft <storycraft@pancake.sh>",
   "private": true,
+  "type": "module",
   "scripts": {
     "create-patch": "git -C lib/vendor format-patch -m patch-head --stdout > ./lib/patches/0001-Gradual-diff-calculator.patch",
-    "set-vendor": "tsx ./scripts/set-vendor.mts",
+    "set-vendor": "node ./scripts/set-vendor.ts",
+    "typecheck": "tsc --noEmit",
     "test": "pnpm -r test",
     "build": "pnpm -r build"
   },
   "devDependencies": {
-    "@npmcli/package-json": "^7.0.5",
-    "@types/node": "^25.9.1",
-    "@types/npmcli__package-json": "^4.0.4",
-    "tsx": "^4.22.3"
+    "@types/node": "catalog:",
+    "typescript": "^5.9.2"
+  },
+  "engines": {
+    "node": ">=24"
   },
   "packageManager": "pnpm@10.28.0+sha512.05df71d1421f21399e053fde567cea34d446fa02c76571441bfc1c7956e98e363088982d940465fd34480d4d90a0668bc12362f8aa88000a64e83d0b0e47be48"
 }
