@@ -34,8 +34,14 @@ jobs:
       - name: Install dependencies and run postinstall
         run: pnpm install
 
-      - name: Run tests
-        run: pnpm test --report-gh
+      - name: Install .NET WebAssembly workload
+        run: dotnet workload install wasm-tools
 
       - name: Build native module
         run: pnpm run build
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter wasm-tests exec playwright install --with-deps chromium
+
+      - name: Run tests
+        run: pnpm test --report-gh

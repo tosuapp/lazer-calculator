@@ -1,0 +1,16 @@
+{
+    "private": true,
+    "type": "module",
+    "name": "binding-tests",
+    "version": "0.0.1",
+    "description": "Binding test suite: .node and .wasm",
+    "engines": {
+        "node": ">=24"
+    },
+    "scripts": {
+        "test": "node index.ts node-limit5 --limit 5 && node index.ts wasm-limit5 --wasm --limit 5"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:"
+    }
+}
