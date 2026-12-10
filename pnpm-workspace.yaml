@@ -1,4 +1,8 @@
 packages:
   - 'lib'
+  - 'lib/*'
   - 'build'
   - 'prebuilts/*'
+
+catalog:
+  '@types/node': '^26.6.11'

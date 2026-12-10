@@ -1,0 +1,17 @@
+{
+    "private": true,
+    "type": "module",
+    "name": "binding-tests",
+    "version": "0.0.1",
+    "description": "Binding test suite: .node and .wasm",
+    "engines": {
+        "node": ">=24"
+    },
+    "scripts": {
+        "test": "node index.ts node-limit5 --limit 5 && node index.ts wasm-limit5 --wasm --limit 5",
+        "compare": "node compare.ts node-limit5 wasm-limit5 && node compare.ts node-limit5 jsii-browser"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:"
+    }
+}

@@ -1,0 +1,8 @@
+<linker>
+  <!-- Preserve the whole binding namespace: the JSII export proxies access the
+       binding members reflectively at runtime, so every binding type (including
+       the binding.Data transfer types) must survive trimming. -->
+  <assembly fullname="lazer-calculator-wasm">
+    <namespace fullname="binding" kind="Members" />
+  </assembly>
+</linker>

@@ -1,13 +1,24 @@
 [![Npm][prebuilt-npm-badge]][prebuilt-npm-url]
 [![Npm][npm-badge]][npm-url]
+[![Npm][web-npm-badge]][web-npm-url]
 
 [prebuilt-npm-badge]: https://img.shields.io/npm/v/@tosuapp/lazer-calculator-prebuilt
 [prebuilt-npm-url]: https://www.npmjs.com/package/@tosuapp/lazer-calculator-prebuilt
 [npm-badge]: https://img.shields.io/npm/v/@tosuapp/lazer-calculator
 [npm-url]: https://www.npmjs.com/package/@tosuapp/lazer-calculator
+[web-npm-badge]: https://img.shields.io/npm/v/@tosuapp/lazer-calculator-web
+[web-npm-url]: https://www.npmjs.com/package/@tosuapp/lazer-calculator-web
 
 # Tosu lazer pp calculator
-osu!lazer Node.js napi binding with various utilities for calculating performance points and difficulty.
+osu!lazer bindings for calculating performance points and difficulty, with utilities for gradual difficulty, hit results simulation, and hit windows.
+
+| Package | Runtime | API |
+| --- | --- | --- |
+| `@tosuapp/lazer-calculator` | Node.js (N-API, native AOT) | Synchronous JS classes |
+| `@tosuapp/lazer-calculator-prebuilt` | Node.js (prebuilt `.node` per platform) | Same JS classes |
+| `@tosuapp/lazer-calculator-web` | Browser (WebAssembly, .NET 10 Mono) | Same JS classes; the browser load is asynchronous |
+
+`@tosuapp/lazer-calculator-web` loads the .NET WebAssembly bundle (a WBC1 container in `bundle/`) by path relative to its own URL, so the package folder can be served like any static site. Bundled apps point `globalThis.__LAZER_CALCULATOR_WASM_BUNDLE_URL__` at the hosted `bundle/` folder instead.
 
 ## Versioning
 Example: 0.5.0-20260727-main.0
@@ -30,17 +41,24 @@ Example: 0.5.0-20260727-main.0
 
 ## Credits
  * [osu-tools](https://github.com/ppy/osu-tools): Score simulator and accuracy calculation code.
-  
+
 ## Development
 ### Project Structure
 * `lib/vendor`: Vendored osu!lazer repository with local patches applied.
 * `lib/patches`: osu!lazer local patches for gradual calculation and skill strains.
-* `lib/native`: Main source code.
+* `lib/core`: Shared C# calculation core.
+* `lib/native`: Node.js N-API binding (native AOT).
+* `lib/wasm`: Browser WebAssembly binding.
+* `lib/binding.Tests`: Binding test suite against the `.node` and `.wasm` bindings.
+* `lib/wasm.Tests`: Browser e2e tests and the smoke test dev server for the wasm.
+* `scripts`: Build scripts.
+* `prebuilts`: Prebuilded packages for different platforms.
 
 ### Requirements
 * Node.js >= 24
 * Git
 * dotnet SDK >= 10.0
+* `wasm-tools` dotnet workload (`dotnet workload install wasm-tools`) — only for the WebAssembly target
 * pnpm
 
 ### Setup
@@ -52,6 +70,11 @@ pnpm install
 2. Run the following command to build the project:
 ```bash
 pnpm build
+```
+
+3. Install chrome (required for wasm):
+```bash
+pnpm --filter wasm-tests exec playwright install chromium
 ```
 
 ## Scripts

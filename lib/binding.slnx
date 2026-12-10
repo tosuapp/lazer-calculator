@@ -4,8 +4,8 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="native/binding.csproj" />
-  <Project Path="native.Tests/native.Tests.csproj" />
+  <Project Path="core/core.csproj" />
+  <Project Path="native/binding.csproj" />`n  <Project Path="wasm/wasm.csproj" />`n  <Project Path="native.Tests/native.Tests.csproj" />
   <Project Path="vendor/osu.Game/osu.Game.csproj" />
   <Project Path="vendor/osu.Game.Tests/osu.Game.Tests.csproj" />
   <Project Path="vendor/osu.Game.Rulesets.Catch/osu.Game.Rulesets.Catch.csproj" />

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Library</OutputType>
@@ -17,11 +17,18 @@
     <XmlResolverIsNetworkingEnabledByDefault>false</XmlResolverIsNetworkingEnabledByDefault>
   </PropertyGroup>
 
+  <!-- Shared calculator sources (lib/core) are linked into this assembly so the
+       NodeApi generator, which only exports types of the binding's own assembly,
+       keeps producing the same JS API. -->
   <ItemGroup>
-    <EmbeddedResource Include="ILLink.Descriptors.xml">
+    <Compile Include="..\core\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\core\ILLink.Descriptors.xml">
       <LogicalName>ILLink.Descriptors.xml</LogicalName>
     </EmbeddedResource>
-    <IlcArg Include="--substitution:$(MSBuildThisFileDirectory)ILLink.Substitutions.xml" />
+    <IlcArg Include="--substitution:$(MSBuildThisFileDirectory)..\core\ILLink.Substitutions.xml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -39,7 +46,7 @@
 
   <!-- Exclude game resources -->
   <ItemGroup>
-    <PackageReference Include="ppy.osu.Game.Resources" Version="*" PrivateAssets="all" />
+    <PackageReference Include="ppy.osu.Game.Resources" Version="2026.710.0" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
