@@ -45,3 +45,6 @@ jobs:
 
       - name: Run tests
         run: pnpm test --report-gh
+
+      - name: Compare results (node vs wasm)
+        run: pnpm --filter binding-tests compare

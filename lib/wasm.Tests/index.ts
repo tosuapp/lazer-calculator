@@ -14,7 +14,7 @@
 // the SAME suite body as lib/binding.Tests/index.ts (lib/shared/suite.ts) inside
 // the browser, asserts the results, and writes test/results/
 // results-jsii-browser.json (+ .log), in the same format as the Node suite
-// results, so `node test/compare-results.mjs node-limit5 jsii-browser`
+// results, so `node lib/binding.Tests/compare.ts node-limit5 jsii-browser`
 // works directly.
 //
 // Usage: node index.ts [--e2e] [--no-open]
