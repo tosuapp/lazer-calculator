@@ -17,7 +17,6 @@
     <XmlResolverIsNetworkingEnabledByDefault>false</XmlResolverIsNetworkingEnabledByDefault>
     <!-- Size settings -->
     <OptimizationPreference>Size</OptimizationPreference>
-    <InvariantGlobalization>true</InvariantGlobalization>
     <!-- No pdb in the published output (it was 164 MB and is never shipped) -->
     <DebugType>none</DebugType>
   </PropertyGroup>
