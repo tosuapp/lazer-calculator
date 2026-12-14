@@ -1,0 +1,35 @@
+<!-- WebAssembly project build settings, imported after the SDK targets
+     (Directory.Build.targets imports last, so these assignments win). -->
+<Project>
+  <!-- The mono toolchain workload manifest unconditionally sets WasmGenerateAppBundle=false
+       for browser-wasm projects using the SDK ("Mono AOT library mode support" in
+       WorkloadManifest.targets). The standalone JS loader requires the SDK-generated app
+       bundle (dotnet.boot.js + framework files), so re-enable it here. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
+    <WasmGenerateAppBundle>true</WasmGenerateAppBundle>
+    <!-- Pass the project's ILLink substitutions to the wasm linker (appended after the
+         SDK's own intrinsics substitutions). -->
+    <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --substitutions "$(MSBuildThisFileDirectory)ILLink.Substitutions.wasm.xml"</_ExtraTrimmerArgs>
+  </PropertyGroup>
+
+  <!--
+      Drop managed assemblies the headless calculator never reaches from the wasm
+      bundle. The .NET 10 ILLink CLI's per-assembly action override
+      (action skip, ASM) removes the assembly entirely; with the CLI default
+      skip-unresolved setting, any reference to it is dropped instead of being rooted.
+      NOTE: must NOT be skipped — verified, skipping any of them makes all mod
+      star calculations throw at runtime. The Json.NET serialize/deserialize
+      hot path (used by the mod pipeline) JIT-references the whole cluster:
+        Microsoft.CSharp                (C# dynamic support)
+        System.ComponentModel.TypeConverter
+        System.Data.Common
+        System.Linq.Expressions        (mod path resolves System.Dynamic.IDynamicMetaObjectProvider)
+        System.Private.Xml
+      System.Net.Http (no HTTP in the calculator) is the only assembly that
+      can be dropped; it is excluded below.
+      (Wasm-scoped: does not affect the native package.) -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
+    <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs)
+      --action skip &quot;System.Net.Http&quot;</_ExtraTrimmerArgs>
+  </PropertyGroup>
+</Project>

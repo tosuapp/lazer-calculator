@@ -1,0 +1,322 @@
+<linker>
+    <!--
+        .NET WebAssembly reports no operating system: every System.OperatingSystem.Is*
+        check returns false. osu!lazer's osu.Framework.RuntimeInfo static constructor
+        requires a detected platform and throws PlatformNotSupportedException otherwise.
+        Identify the WebAssembly runtime as Linux so that RuntimeInfo initializes.
+    -->
+    <assembly fullname="System.Private.CoreLib">
+        <type fullname="System.OperatingSystem">
+            <method signature="System.Boolean IsLinux()" body="stub" value="true" />
+        </type>
+    </assembly>
+    <assembly fullname="osu.Game">
+        <type fullname="osu.Game.Database.RealmObjectExtensions">
+            <!-- The static constructor initializes AutoMapper mappers over Realm types.
+                 Realm's native interop cannot initialize in WebAssembly, and the calculator
+                 never manages objects in Realm, so the mappers are never used. Stub the
+                 static constructor so the type can load; Detach() short-circuits for
+                 non-managed objects before touching the mappers. -->
+            <method name=".cctor" signature="System.Void .cctor()" body="stub" />
+        </type>
+    </assembly>
+    <assembly fullname="osu.Framework">
+        <type fullname="osu.Framework.Threading.ThreadedTaskScheduler">
+            <!-- The constructor starts dedicated worker threads, which WebAssembly
+                 cannot create. CompositeDrawable's static scheduler fields initialize
+                 during its static constructor. The calculator never schedules work on
+                 these schedulers, so the constructor is stubbed to an empty body. -->
+            <method name=".ctor" signature="System.Void .ctor(System.Int32,System.String)" body="stub" />
+        </type>
+    </assembly>
+
+    <!--
+        Remove embedded media resources that the headless calculator never loads.
+        (The shared core ILLink.Substitutions.xml carries the same removals, but it is
+        only passed to the AOT pipeline via IlcArg; the wasm build reaches ILLink
+        exclusively through _ExtraTrimmerArgs, so the removals are repeated here.)
+
+        Taiko gameplay samples: ~4.0 MB of WAV data embedded in the ruleset assembly.
+        The calculator never plays audio, and the sample-loading code is trimmed.
+    -->
+    <assembly fullname="osu.Game.Rulesets.Taiko">
+        <resource name="osu.Game.Rulesets.Taiko.Resources.Samples.Gameplay.normal-hitwhistle.wav" action="remove" />
+        <resource name="osu.Game.Rulesets.Taiko.Resources.Samples.Gameplay.soft-hitwhistle.wav" action="remove" />
+        <resource name="osu.Game.Rulesets.Taiko.Resources.Samples.Gameplay.normal-hitfinish.wav" action="remove" />
+        <resource name="osu.Game.Rulesets.Taiko.Resources.Samples.Gameplay.soft-hitfinish.wav" action="remove" />
+        <resource name="osu.Game.Rulesets.Taiko.Resources.Samples.Gameplay.normal-hitnormal.wav" action="remove" />
+        <resource name="osu.Game.Rulesets.Taiko.Resources.Samples.Gameplay.soft-hitnormal.wav" action="remove" />
+        <resource name="osu.Game.Rulesets.Taiko.Resources.Samples.Gameplay.normal-hitclap.wav" action="remove" />
+        <resource name="osu.Game.Rulesets.Taiko.Resources.Samples.Gameplay.soft-hitclap.wav" action="remove" />
+    </assembly>
+
+    <!--
+        osu.Framework fonts and shaders: ~1.9 MB of PNG/bin/fnt font data and GLSL
+        sources. The calculator never renders, and the font/shader pipeline is not
+        part of the reachable calculator flow (verified by the full test suite).
+    -->
+    <assembly fullname="osu.Framework">
+        <resource name="osu.Framework.Resources.Fonts.bmfont.bmfc" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Brands.fnt" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Regular.fnt" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Solid.fnt" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Brands_0.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Brands_1.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Brands_2.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Brands_3.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Regular_0.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Regular_1.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Solid_0.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Solid_1.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Solid_2.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Solid_3.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Solid_4.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Solid_5.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Solid_6.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Solid_7.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.FontAwesome5.FontAwesome-Solid_8.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.RobotoCondensed.RobotoCondensed-Bold_0.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.RobotoCondensed.RobotoCondensed-Regular_0.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.Roboto.Roboto-BoldItalic_0.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.Roboto.Roboto-BoldItalic_1.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.Roboto.Roboto-Bold_0.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.Roboto.Roboto-RegularItalic_0.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.Roboto.Roboto-Regular_0.png" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.RobotoCondensed.LICENSE.txt" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.Roboto.LICENSE.txt" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.RobotoCondensed.RobotoCondensed-Bold.bin" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.RobotoCondensed.RobotoCondensed-Regular.bin" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.Roboto.Roboto-Bold.bin" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.Roboto.Roboto-BoldItalic.bin" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.Roboto.Roboto-Regular.bin" action="remove" />
+        <resource name="osu.Framework.Resources.Fonts.Roboto.Roboto-RegularItalic.bin" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.Internal.sh_Compatibility.h" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.Internal.sh_Fragment_Output.h" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.Internal.sh_GlobalUniforms.h" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.Internal.sh_Vertex_Output.h" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_CircularBlobUtils.h" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_CircularProgressUtils.h" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_Masking.h" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_TextureWrapping.h" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_Utils.h" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_yuv2rgb.h" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_Blur.fs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_CircularBlob.fs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_CircularProgress.fs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_FastCircle.fs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_Grayscale.fs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_HueSelectorBackground.fs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_mipmap.fs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_Path.fs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_PathPrepass.fs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_SaturationSelectorBackground.fs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_Texture.fs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_Video.fs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_mipmap.vs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_Particle.vs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_PathPrepass.vs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_Position.vs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_Texture2D.vs" action="remove" />
+        <resource name="osu.Framework.Resources.Shaders.sh_Texture3D.vs" action="remove" />
+    </assembly>
+
+    <!--
+        Json.NET is reached from the calculator only through osu.Game's
+        ScoreInfo ModsJson/StatisticsJson round-trip (set while applying mods for
+        difficulty calculation). The stubs below neutralize the entry points the
+        calculator can reach; they do NOT drop the Xml/Data.Common assemblies -
+        that is done by the DefaultContractResolver static constructor stub and
+        the built-in converter method removals below this assembly block.
+    -->
+    <assembly fullname="Newtonsoft.Json">
+        <type fullname="Newtonsoft.Json.Serialization.DefaultContractResolver">
+            <!--
+                The static constructor initializes the BuiltInConverters array, whose
+                element newobjs are the only references that keep the Json.NET Xml and
+                ADO.NET converters (and through them System.Private.Xml,
+                System.Private.Xml.Linq and System.Data.Common) in the bundle. The
+                array is read only from the contract factory, which is unreachable in
+                the calculator (all JsonConvert entry points are stubs below), so the
+                static constructor is stubbed to an empty body. The static fields
+                (_instance, BlacklistedTypeNames, BuiltInConverters) stay declared but
+                null; nothing on a reachable runtime path reads them.
+            -->
+            <method name=".cctor" signature="System.Void .cctor()" body="stub" />
+        </type>
+        <type fullname="Newtonsoft.Json.JsonConvert">
+            <method name="SerializeObject" signature="System.String SerializeObject(System.Object)" body="stub" value="" />
+            <method name="SerializeObject" signature="System.String SerializeObject(System.Object,Newtonsoft.Json.JsonSerializerSettings)" body="stub" value="" />
+            <method name="SerializeObject" signature="System.String SerializeObject(System.Object,Newtonsoft.Json.JsonSerializer)" body="stub" value="" />
+            <method name="DeserializeObject" signature="System.Object DeserializeObject(System.String)" body="stub" value="" />
+            <method name="PopulateObject" signature="System.Void PopulateObject&lt;T&gt;(System.String,T)" body="stub" />
+            <method name="DeserializeObject" signature="T DeserializeObject&lt;T&gt;(System.String)">
+                <member kind="Method" name="M:binding.Internal.WasmTrimStubs.Deserialize`1(System.String)" />
+            </method>
+            <method name="DeserializeObject" signature="T DeserializeObject&lt;T&gt;(System.String,Newtonsoft.Json.JsonSerializerSettings)">
+                <member kind="Method" name="M:binding.Internal.WasmTrimStubs.DeserializeWithSettings`1(System.String,Newtonsoft.Json.JsonSerializerSettings)" />
+            </method>
+        </type>
+
+        <!--
+            Sever Json.NET's built-in XML and ADO.NET converters from the trim graph.
+
+            DefaultContractResolver's BuiltInConverters static array newobj's the
+            XmlNodeConverter and the Binary/DataSet/DataTable converters, and those
+            method bodies are the only references (outside System.Data.Common itself)
+            to System.Private.Xml, System.Private.Xml.Linq and System.Data.Common in
+            the whole bundle. Removinging the bodies drops those references; the converter
+            types themselves stay alive (the array still newobj's them) as empty
+            shells, whose ReadJson/WriteJson fall back to JsonConverter's
+            NotSupported implementations. The calculator never serializes XML nodes
+            or data tables, so behavior on its reachable paths is unchanged.
+        -->
+        <type fullname="Newtonsoft.Json.Converters.BinaryConverter">
+            <method name="ReadJson" signature="System.Object ReadJson(Newtonsoft.Json.JsonReader,System.Type,System.Object,Newtonsoft.Json.JsonSerializer)" action="remove" />
+            <method name="GetByteArray" signature="System.Byte[] GetByteArray(System.Object)" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.DataSetConverter">
+            <method name="ReadJson" signature="System.Object ReadJson(Newtonsoft.Json.JsonReader,System.Type,System.Object,Newtonsoft.Json.JsonSerializer)" action="remove" />
+            <method name="WriteJson" signature="System.Void WriteJson(Newtonsoft.Json.JsonWriter,System.Object,Newtonsoft.Json.JsonSerializer)" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.DataTableConverter">
+            <method name="ReadJson" signature="System.Object ReadJson(Newtonsoft.Json.JsonReader,System.Type,System.Object,Newtonsoft.Json.JsonSerializer)" action="remove" />
+            <method name="WriteJson" signature="System.Void WriteJson(Newtonsoft.Json.JsonWriter,System.Object,Newtonsoft.Json.JsonSerializer)" action="remove" />
+            <method name="CreateRow" signature="System.Void CreateRow(Newtonsoft.Json.JsonReader,System.Data.DataTable,Newtonsoft.Json.JsonSerializer)" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XmlNodeConverter">
+            <method name="ReadJson" signature="System.Object ReadJson(Newtonsoft.Json.JsonReader,System.Type,System.Object,Newtonsoft.Json.JsonSerializer)" action="remove" />
+            <method name="WriteJson" signature="System.Void WriteJson(Newtonsoft.Json.JsonWriter,System.Object,Newtonsoft.Json.JsonSerializer)" action="remove" />
+            <method name="WrapXml" signature="Newtonsoft.Json.IXmlNode WrapXml(System.Object)" action="remove" />
+            <method name="PushParentNamespaces" signature="System.Void PushParentNamespaces(Newtonsoft.Json.IXmlNode,Newtonsoft.Json.XmlNamespaceManager)" action="remove" />
+            <method name="ResolveFullName" signature="System.String ResolveFullName(Newtonsoft.Json.IXmlNode,Newtonsoft.Json.XmlNamespaceManager)" action="remove" />
+            <method name="IsArray" signature="System.Boolean IsArray(Newtonsoft.Json.IXmlNode)" action="remove" />
+            <method name="SerializeNode" signature="System.Void SerializeNode(Newtonsoft.Json.JsonWriter,Newtonsoft.Json.IXmlNode,Newtonsoft.Json.XmlNamespaceManager,System.Boolean)" action="remove" />
+            <method name="DeserializeNode" signature="System.Void DeserializeNode(Newtonsoft.Json.JsonReader,Newtonsoft.Json.IXmlDocument,Newtonsoft.Json.XmlNamespaceManager,Newtonsoft.Json.IXmlNode)" action="remove" />
+            <method name="ReadArrayElements" signature="System.Void ReadArrayElements(Newtonsoft.Json.JsonReader,Newtonsoft.Json.IXmlDocument,System.String,Newtonsoft.Json.IXmlNode,Newtonsoft.Json.XmlNamespaceManager)" action="remove" />
+            <method name="ReadAttributeElements" signature="System.Collections.Generic.Dictionary`2&lt;System.String,System.String&gt; ReadAttributeElements(Newtonsoft.Json.JsonReader,Newtonsoft.Json.XmlNamespaceManager)" action="remove" />
+            <method name="CreateElement" signature="System.Void CreateElement(Newtonsoft.Json.JsonReader,Newtonsoft.Json.IXmlDocument,Newtonsoft.Json.IXmlNode,System.String,Newtonsoft.Json.XmlNamespaceManager,System.String,System.Collections.Generic.Dictionary`2&lt;System.String,System.String&gt;)" action="remove" />
+            <method name="CreateElement" signature="Newtonsoft.Json.IXmlElement CreateElement(System.String,Newtonsoft.Json.IXmlDocument,System.String,Newtonsoft.Json.XmlNamespaceManager)" action="remove" />
+            <method name="AddAttribute" signature="System.Void AddAttribute(Newtonsoft.Json.JsonReader,Newtonsoft.Json.IXmlDocument,Newtonsoft.Json.IXmlNode,System.String,System.String,Newtonsoft.Json.XmlNamespaceManager,System.String)" action="remove" />
+            <method name="ConvertTokenToXmlValue" signature="System.String ConvertTokenToXmlValue(Newtonsoft.Json.JsonReader)" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XmlNodeWrapper">
+            <method name="AppendChild" action="remove" />
+            <method name="get_Attributes" action="remove" />
+            <method name="get_ChildNodes" action="remove" />
+            <method name="get_HasAttributes" action="remove" />
+            <method name="get_LocalName" action="remove" />
+            <method name="get_NamespaceUri" action="remove" />
+            <method name="get_NodeType" action="remove" />
+            <method name="get_ParentNode" action="remove" />
+            <method name="get_Value" action="remove" />
+            <method name="set_Value" action="remove" />
+            <method name="WrapNode" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XmlDocumentWrapper">
+            <method name="CreateAttribute" signature="Newtonsoft.Json.IXmlNode CreateAttribute(System.String,System.String)" action="remove" />
+            <method name="CreateAttribute" signature="Newtonsoft.Json.IXmlNode CreateAttribute(System.String,System.String,System.String)" action="remove" />
+            <method name="CreateCDataSection" action="remove" />
+            <method name="CreateComment" action="remove" />
+            <method name="CreateElement" signature="Newtonsoft.Json.IXmlElement CreateElement(System.String)" action="remove" />
+            <method name="CreateElement" signature="Newtonsoft.Json.IXmlElement CreateElement(System.String,System.String)" action="remove" />
+            <method name="CreateProcessingInstruction" action="remove" />
+            <method name="CreateSignificantWhitespace" action="remove" />
+            <method name="CreateTextNode" action="remove" />
+            <method name="CreateWhitespace" action="remove" />
+            <method name="CreateXmlDeclaration" action="remove" />
+            <method name="CreateXmlDocumentType" action="remove" />
+            <method name="get_DocumentElement" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XmlElementWrapper">
+            <method name="SetAttributeNode" action="remove" />
+            <method name="GetPrefixOfNamespace" action="remove" />
+            <method name="get_IsEmpty" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XmlDeclarationWrapper">
+            <method name="get_Encoding" action="remove" />
+            <method name="get_Standalone" action="remove" />
+            <method name="get_Version" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XmlDocumentTypeWrapper">
+            <method name="get_InternalSubset" action="remove" />
+            <method name="get_Name" action="remove" />
+            <method name="get_Public" action="remove" />
+            <method name="get_System" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XAttributeWrapper">
+            <method name="get_Attribute" action="remove" />
+            <method name="get_LocalName" action="remove" />
+            <method name="get_NamespaceUri" action="remove" />
+            <method name="get_ParentNode" action="remove" />
+            <method name="get_Value" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XCommentWrapper">
+            <method name="get_ParentNode" action="remove" />
+            <method name="get_Text" action="remove" />
+            <method name="get_Value" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XContainerWrapper">
+            <method name="AppendChild" action="remove" />
+            <method name="get_ChildNodes" action="remove" />
+            <method name="get_Container" action="remove" />
+            <method name="get_HasChildNodes" action="remove" />
+            <method name="get_ParentNode" action="remove" />
+            <method name="WrapNode" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XDeclarationWrapper">
+            <method name="get_Encoding" action="remove" />
+            <method name="get_Standalone" action="remove" />
+            <method name="get_Version" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XDocumentTypeWrapper">
+            <method name="get_InternalSubset" action="remove" />
+            <method name="get_Name" action="remove" />
+            <method name="get_Public" action="remove" />
+            <method name="get_System" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XDocumentWrapper">
+            <method name="AppendChild" action="remove" />
+            <method name="CreateAttribute" signature="Newtonsoft.Json.IXmlNode CreateAttribute(System.String,System.String)" action="remove" />
+            <method name="CreateAttribute" signature="Newtonsoft.Json.IXmlNode CreateAttribute(System.String,System.String,System.String)" action="remove" />
+            <method name="CreateCDataSection" action="remove" />
+            <method name="CreateComment" action="remove" />
+            <method name="CreateElement" signature="Newtonsoft.Json.IXmlElement CreateElement(System.String)" action="remove" />
+            <method name="CreateElement" signature="Newtonsoft.Json.IXmlElement CreateElement(System.String,System.String)" action="remove" />
+            <method name="CreateProcessingInstruction" action="remove" />
+            <method name="CreateSignificantWhitespace" action="remove" />
+            <method name="CreateTextNode" action="remove" />
+            <method name="CreateWhitespace" action="remove" />
+            <method name="CreateXmlDeclaration" action="remove" />
+            <method name="CreateXmlDocumentType" action="remove" />
+            <method name="get_ChildNodes" action="remove" />
+            <method name="get_Document" action="remove" />
+            <method name="get_DocumentElement" action="remove" />
+            <method name="get_HasChildNodes" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XElementWrapper">
+            <method name="get_Attributes" action="remove" />
+            <method name="get_Element" action="remove" />
+            <method name="get_IsEmpty" action="remove" />
+            <method name="get_LocalName" action="remove" />
+            <method name="get_NamespaceUri" action="remove" />
+            <method name="get_Value" action="remove" />
+            <method name="GetPrefixOfNamespace" action="remove" />
+            <method name="HasImplicitNamespaceAttribute" action="remove" />
+            <method name="SetAttributeNode" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XObjectWrapper">
+            <method name="get_NodeType" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XProcessingInstructionWrapper">
+            <method name="get_LocalName" action="remove" />
+            <method name="get_ProcessingInstruction" action="remove" />
+            <method name="get_Value" action="remove" />
+        </type>
+        <type fullname="Newtonsoft.Json.Converters.XTextWrapper">
+            <method name="get_ParentNode" action="remove" />
+            <method name="get_Text" action="remove" />
+            <method name="get_Value" action="remove" />
+        </type>
+    </assembly>
+
+</linker>

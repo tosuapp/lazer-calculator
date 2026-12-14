@@ -20,6 +20,8 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - uses: actions/checkout@v6
+        with:
+          lfs: true
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -34,8 +36,17 @@ jobs:
       - name: Install dependencies and run postinstall
         run: pnpm install
 
-      - name: Run tests
-        run: pnpm test --report-gh
+      - name: Install .NET WebAssembly workload
+        run: dotnet workload install wasm-tools
 
       - name: Build native module
         run: pnpm run build
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter wasm-tests exec playwright install --with-deps chromium
+
+      - name: Run tests
+        run: pnpm test --report-gh
+
+      - name: Compare results (node vs wasm)
+        run: pnpm --filter binding-tests compare

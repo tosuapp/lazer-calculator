@@ -3,6 +3,15 @@
 native/dist/
 native/bin/
 native/obj/
+core/bin/
+core/obj/
+wasm/bin/
+wasm/dist/
+wasm/obj/
+web/dist/
+web/node_modules/
+web/test/lazer-calculator-web.js
+web/test/bundle/
 native.Tests/bin/
 native.Tests/obj/
 vendor/

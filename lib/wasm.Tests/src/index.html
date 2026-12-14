@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>lazer-calculator wasm — browser e2e</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 2rem auto;
+            max-width: 52rem;
+            color: #1a1a1a;
+        }
+
+        #status {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        #status.error {
+            color: #b3001b;
+        }
+
+        #status.ok {
+            color: #0a7d2e;
+        }
+
+        pre {
+            background: #f4f4f4;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1rem;
+            overflow: auto;
+            max-height: 60vh;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>lazer-calculator wasm</h1>
+    <p>
+        Loads the wasm32 bundle (<code>prebuilts/wasm32/bundle</code>:
+        WBC1 container + dotnet glue) directly in the browser — no backend, no
+        Node — and runs the SAME test suite body that <code>lib/binding.Tests/index.ts</code>
+        runs under Node (<code>lib/shared/suite.ts</code>), over the same limit-5 beatmaps.
+    </p>
+    <p id="status">Loading the WebAssembly bundle…</p>
+    <pre id="results">—</pre>
+    <script type="module" src="/src/index.ts"></script>
+</body>
+
+</html>

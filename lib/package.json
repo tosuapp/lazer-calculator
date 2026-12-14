@@ -8,11 +8,12 @@
   "types": "native/dist/binding.d.ts",
   "repository": "github:tosuapp/lazer-calculator",
   "scripts": {
-    "postinstall": "node postinstall.mjs && npm run build",
+    "postinstall": "node postinstall.ts && npm run build",
     "test": "dotnet run --project native.Tests",
     "build": "dotnet publish native --ucr"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
     "node-api-dotnet": "^0.9.19"
   },
   "osu": {

@@ -1,6 +1,16 @@
+.dev-marker
+
+core/core.csproj
+
 native/dist/
 native/bin/
 native/obj/
+
 native.Tests/
+binding.Tests/
+wasm.Tests/
+
+wasm/
 vendor/
-.dev-marker
+
+binding.slnx

@@ -1,2 +1,2 @@
 * text=auto eol=lf
-*.osu binary
+*.osu filter=lfs smudge=lfs matic=lfs
