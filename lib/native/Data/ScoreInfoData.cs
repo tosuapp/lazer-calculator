@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using Microsoft.JavaScript.NodeApi;
+using osu.Game.Beatmaps;
+using osu.Game.Rulesets;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
 
@@ -56,7 +58,7 @@ public readonly struct ScoreInfoData
 
     internal readonly ScoreInfo ToPerformanceScoreInfo(PlayBeatmap beatmap)
     {
-        ScoreInfo info = new(
+        PerformanceScoreInfo info = new(
             beatmap.GetPlayableBeatmap().BeatmapInfo,
             beatmap.ruleset.RulesetInfo
         )
@@ -74,6 +76,15 @@ public readonly struct ScoreInfoData
             info.LegacyTotalScore = TotalScore;
         }
         return info;
+    }
+
+    /// <summary>
+    /// Hands the mods to the performance calculator as they are.
+    /// <see cref="ScoreInfo"/> converts them to APIMod first, which fails in AOT for some setting types.
+    /// </summary>
+    private class PerformanceScoreInfo(BeatmapInfo beatmap, RulesetInfo ruleset) : ScoreInfo(beatmap, ruleset), IScoreInfo
+    {
+        IEnumerable<IConfiguredMod> IScoreInfo.Mods => Mods;
     }
 
     internal static ScoreInfoData FromScoreInfo(ScoreInfo info)
