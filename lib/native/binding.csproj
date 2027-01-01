@@ -49,8 +49,8 @@
   </Target>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.JavaScript.NodeApi" Version="0.9.19" />
-    <PackageReference Include="Microsoft.JavaScript.NodeApi.Generator" Version="0.9.19" />
+    <PackageReference Include="Microsoft.JavaScript.NodeApi" Version="0.9.48" />
+    <PackageReference Include="Microsoft.JavaScript.NodeApi.Generator" Version="0.9.48" />
   </ItemGroup>
 
   <ItemGroup>

@@ -13,7 +13,7 @@
     "build": "dotnet publish native --ucr"
   },
   "devDependencies": {
-    "node-api-dotnet": "^0.9.19"
+    "node-api-dotnet": "^0.9.48"
   },
   "osu": {
     "repository": "https://github.com/ppy/osu",
