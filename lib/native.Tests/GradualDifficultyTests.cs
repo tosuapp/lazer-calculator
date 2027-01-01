@@ -73,4 +73,36 @@ public class GradualDifficultyTests
             );
         }
     }
+
+    [Test]
+    public void TestSkipToEndWithObjectEndingAfterLast()
+    {
+        // The second note ends after the last one.
+        const string content = """
+            osu file format v14
+
+            [General]
+            Mode: 3
+
+            [Difficulty]
+            CircleSize:4
+
+            [HitObjects]
+            64,192,1000,1,0,0:0:0:0:
+            192,192,1100,128,0,3000:0:0:0:0:
+            320,192,1200,1,0,0:0:0:0:
+            448,192,1300,1,0,0:0:0:0:
+            64,192,1400,1,0,0:0:0:0:
+            """;
+
+        var playBeatmap = PlayBeatmap.Parse(content);
+        var gradual = playBeatmap.CreateGradualDifficulty();
+        gradual.SkipToEnd();
+
+        var expected = playBeatmap.ruleset
+            .CreateDifficultyCalculator(new FlatWorkingBeatmap(playBeatmap.Beatmap))
+            .Calculate();
+
+        Assert.That(gradual.CreateDifficultyAttrs().Inner.StarRating, Is.EqualTo(expected.StarRating));
+    }
 }
