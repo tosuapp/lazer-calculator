@@ -73,5 +73,15 @@
             <!-- remove dynamic generic method causing ScoreInfo error -->
             <method signature="System.Void updateModsJson()" body="stub" />
         </type>
+        <type fullname="osu.Game.Beatmaps.Formats.JsonBeatmapDecoder">
+            <!-- JSON beatmaps are not supported, do not register the decoder -->
+            <method signature="System.Void Register()" body="stub" />
+        </type>
+    </assembly>
+    <assembly fullname="Newtonsoft.Json">
+        <type fullname="Newtonsoft.Json.JsonSerializer">
+            <!-- JSON is never used at runtime but roots a large part of the binary, throws if called -->
+            <method signature="Newtonsoft.Json.JsonSerializer Create()" body="remove" />
+        </type>
     </assembly>
 </linker>
