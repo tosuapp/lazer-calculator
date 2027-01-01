@@ -1001,3 +1001,36 @@ index 24963af..7fec858 100644
 -- 
 2.33.0.windows.2
 
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: storycraft <me@pancake.sh>
+Date: Fri, 01 Jan 2027 20:04:19 +0900
+Subject: [PATCH 12/12] Preserve mod members accessed through reflection
+
+---
+ osu.Game/Rulesets/Mods/IMod.cs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/osu.Game/Rulesets/Mods/IMod.cs b/osu.Game/Rulesets/Mods/IMod.cs
+index 08e64c4..8690d13 100644
+--- a/osu.Game/Rulesets/Mods/IMod.cs
++++ b/osu.Game/Rulesets/Mods/IMod.cs
+@@ -2,6 +2,7 @@
+ // See the LICENCE file in the repository root for full licence text.
+ 
+ using System;
++using System.Diagnostics.CodeAnalysis;
+ using osu.Framework.Bindables;
+ using osu.Framework.Graphics.Sprites;
+ using osu.Framework.Localisation;
+@@ -9,6 +10,8 @@
+ 
+ namespace osu.Game.Rulesets.Mods
+ {
++    // Keep ctors and setting properties of every mod when trimming, as they are only accessed through reflection.
++    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | DynamicallyAccessedMemberTypes.PublicProperties)]
+     public interface IMod : IEquatable<IMod>
+     {
+         /// <summary>
+-- 
+2.33.0.windows.2
+

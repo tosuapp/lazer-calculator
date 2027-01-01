@@ -45,7 +45,7 @@
       <_NativeObjectStamp>$([System.IO.File]::GetLastWriteTime('$(_NativeObject)').ToString('yyyy-MM-ddTHH:mm:ss.fff'))</_NativeObjectStamp>
     </PropertyGroup>
     <Delete Condition="'$(_SubstitutionsStamp)' != '' and $([System.String]::Compare($(_SubstitutionsStamp),$(_NativeObjectStamp))) &gt; 0"
-            Files="$(NativeIntermediateOutputPath)*" />
+            Files="$(_NativeObject)" />
   </Target>
 
   <ItemGroup>
