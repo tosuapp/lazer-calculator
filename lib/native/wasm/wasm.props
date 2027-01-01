@@ -1,8 +1,4 @@
 <Project>
-  <!--
-    Compiles the same node-api-dotnet module to WebAssembly: NativeAOT-LLVM replaces NativeAOT
-    and emnapi provides the Node-API functions. Imported only for the browser-wasm RID.
-  -->
   <PropertyGroup>
     <IlcLlvmVersion>10.0.0-rc.1.26357.1</IlcLlvmVersion>
     <WasmGlueDir>$(MSBuildThisFileDirectory)</WasmGlueDir>
