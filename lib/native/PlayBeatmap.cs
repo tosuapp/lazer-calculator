@@ -183,12 +183,32 @@ public class PlayBeatmap
     /// Create an hit windows instance for the beatmap with mods applied.
     /// </summary>
     public HitWindows CreateHitWindows() => new(
-        ruleset.CreateDrawableRulesetWith(
-            GetPlayableBeatmap(),
-            Mods
-        ).FirstAvailableHitWindows
+        FirstAvailableHitWindows()
         ?? osu.Game.Rulesets.Scoring.HitWindows.Empty
     );
+
+    /// <summary>
+    /// Returns the first available hit windows provided by a hit object of the
+    /// playable beatmap. Mirrors <c>DrawableRuleset.FirstAvailableHitWindows</c>
+    /// but operates on the beatmap model, so it does not require the drawable
+    /// ruleset (and its graphics/audio dependencies) to be compiled in.
+    /// </summary>
+    private osu.Game.Rulesets.Scoring.HitWindows? FirstAvailableHitWindows()
+    {
+        foreach (var hitObject in GetPlayableBeatmap().HitObjects)
+        {
+            if (hitObject.HitWindows.WindowFor(osu.Game.Rulesets.Scoring.HitResult.Miss) > 0)
+                return hitObject.HitWindows;
+
+            foreach (var nested in hitObject.NestedHitObjects)
+            {
+                if (nested.HitWindows.WindowFor(osu.Game.Rulesets.Scoring.HitResult.Miss) > 0)
+                    return nested.HitWindows;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// Parse string osu file into Beatmap
