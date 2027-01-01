@@ -7,7 +7,7 @@
 [npm-url]: https://www.npmjs.com/package/@tosuapp/lazer-calculator
 
 # Tosu lazer pp calculator
-osu!lazer Node.js napi binding with various utilities for calculating performance points and difficulty.
+osu!lazer Node.js napi and wasm binding with various utilities for calculating performance points and difficulty.
 
 ## Versioning
 Example: 0.5.0-20260727-main.0
@@ -35,13 +35,16 @@ Example: 0.5.0-20260727-main.0
 ### Project Structure
 * `lib/vendor`: Vendored osu!lazer repository with local patches applied.
 * `lib/patches`: osu!lazer local patches for gradual calculation and skill strains.
-* `lib/native`: Main source code.
+* `lib/native`: Main source code, shared by the native and WebAssembly builds.
+* `lib/native/wasm`: Build settings and glue for WebAssembly. Independent of the api.
+* `prebuilts/wasm`: WebAssembly npm package.
 
 ### Requirements
 * Node.js >= 24
 * Git
 * dotnet SDK >= 10.0
 * pnpm
+* [Emscripten](https://emscripten.org/docs/getting_started/downloads.html) 3.1.56 with the `EMSDK` environment variable pointing to it (WebAssembly build only)
 
 ### Setup
 1. Run the following command to setup lazer and install dependencies:
@@ -52,6 +55,12 @@ pnpm install
 2. Run the following command to build the project:
 ```bash
 pnpm build
+```
+Use `pnpm build:napi` or `pnpm build:wasm` to build only one of them. Do not run both at the same time, they share the restore output of the vendored projects.
+
+3. To use the WebAssembly build as a package, copy it to `prebuilts/wasm`:
+```bash
+pnpm copy-wasm
 ```
 
 ## Scripts

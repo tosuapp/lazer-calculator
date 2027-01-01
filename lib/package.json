@@ -8,11 +8,14 @@
   "types": "native/dist/binding.d.ts",
   "repository": "github:tosuapp/lazer-calculator",
   "scripts": {
-    "postinstall": "node postinstall.mjs && npm run build",
+    "postinstall": "node postinstall.mjs && npm run build:napi",
     "test": "dotnet run --project native.Tests",
-    "build": "dotnet publish native --ucr"
+    "build:napi": "dotnet publish native --ucr",
+    "build:wasm": "dotnet publish native -r browser-wasm"
   },
   "devDependencies": {
+    "@emnapi/runtime": "1.11.3",
+    "emnapi": "1.11.3",
     "node-api-dotnet": "^0.9.48"
   },
   "osu": {

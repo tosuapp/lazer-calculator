@@ -1,0 +1,8 @@
+<linker>
+  <assembly fullname="System.Private.CoreLib">
+    <type fullname="System.OperatingSystem">
+      <!-- osu.Framework.RuntimeInfo throws on platforms it does not know, and has no browser one -->
+      <method signature="System.Boolean IsLinux()" body="stub" value="true" />
+    </type>
+  </assembly>
+</linker>
