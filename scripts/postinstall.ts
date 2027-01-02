@@ -1,37 +1,39 @@
-// @ts-check
 import { spawn, exec } from 'node:child_process';
-import packageJSON from './package.json' with { type: 'json' };
+import packageJSON from '../package.json' with { type: 'json' };
 import { once } from 'node:events';
-import { mkdir, access, rm } from 'node:fs/promises';
-import { F_OK } from 'node:constants';
+import { mkdir, rm } from 'node:fs/promises';
 import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 
 const execPromise = promisify(exec);
 
 await postinstall();
 async function postinstall() {
-    if (await checkVendor(packageJSON.osu.revision)) {
+    const vendorPath = fileURLToPath(new URL('../vendor', import.meta.url));
+
+    if (await checkVendor(vendorPath, packageJSON.osu.revision)) {
         console.warn('vendor is already initialized, skipping postinstall');
         return;
     }
-    await rm('vendor', { recursive: true, force: true });
+
+    await rm(vendorPath, { recursive: true, force: true });
 
     // Fetch osu repository
-    await mkdir('vendor', { recursive: true });
-    await run('git', ['-C', 'vendor', 'init']);
-    await run('git', ['-C', 'vendor', 'remote', 'add', 'origin', packageJSON.osu.repository]);
-    await run('git', ['-C', 'vendor', 'fetch', '--depth', '1', 'origin', packageJSON.osu.revision]);
-    await run('git', ['-C', 'vendor', 'checkout', 'FETCH_HEAD']);
+    await mkdir(vendorPath, { recursive: true });
+    await run('git', ['-C', vendorPath, 'init']);
+    await run('git', ['-C', vendorPath, 'remote', 'add', 'origin', packageJSON.osu.repository]);
+    await run('git', ['-C', vendorPath, 'fetch', '--depth', '1', 'origin', packageJSON.osu.revision]);
+    await run('git', ['-C', vendorPath, 'checkout', 'FETCH_HEAD']);
 
     // Create a checkpoint branch for creating patch.
-    await run('git', ['-C', 'vendor', 'branch', 'patch-head']);
+    await run('git', ['-C', vendorPath, 'branch', 'patch-head']);
 
     // Apply patches
     await run(
         'git',
         [
             '-C',
-            'vendor',
+            vendorPath,
             'am',
             '--whitespace=fix',
             '-3',
@@ -42,12 +44,10 @@ async function postinstall() {
 
 /**
  * Check if vendor is already initialized with the given revision.
- * @param {string} revision 
- * @returns {Promise<boolean>}
  */
-async function checkVendor(revision) {
+async function checkVendor(vendorPath: string, revision: string) {
     try {
-        const { stdout } = await execPromise('git -C vendor rev-parse patch-head', { cwd: import.meta.dirname });
+        const { stdout } = await execPromise(`git -C "${vendorPath}" rev-parse patch-head`, { cwd: import.meta.dirname });
         return stdout.trim() === revision;
     } catch {
         return false;
@@ -56,10 +56,8 @@ async function checkVendor(revision) {
 
 /**
  * Run command
- * @param {string} command 
- * @param {string[]} args
  */
-async function run(command, args) {
+async function run(command: string, args: string[]) {
     const p = spawn(command, args, { cwd: import.meta.dirname, stdio: 'inherit' });
     const [code, signal] = await once(p, 'close');
 

@@ -2,14 +2,15 @@
   "author": "storycraft <me@pancake.sh>",
   "private": true,
   "license": "LGPL-3.0-only",
+  "type": "module",
   "scripts": {
-    "postinstall": "node postinstall.mjs",
+    "postinstall": "tsx ./scripts/postinstall.ts",
     "create-patch": "git -C vendor format-patch -m patch-head --stdout > ./patches/0001-Gradual-diff-calculator.patch",
-    "set-vendor": "tsx ./scripts/set-vendor.mts",
+    "set-vendor": "tsx ./scripts/set-vendor.ts",
     "test": "dotnet run --project native.Tests",
     "build": "pnpm build:napi && pnpm build:wasm",
-    "build:napi": "dotnet publish native --ucr && tsx ./scripts/postbuild-napi.mts",
-    "build:wasm": "dotnet publish native -r browser-wasm && tsx ./scripts/postbuild-wasm.mts"
+    "build:napi": "dotnet publish native --ucr && tsx ./scripts/postbuild-napi.ts",
+    "build:wasm": "dotnet publish native -r browser-wasm && tsx ./scripts/postbuild-wasm.ts"
   },
   "devDependencies": {
     "@npmcli/package-json": "^7.0.5",
