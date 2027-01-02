@@ -41,7 +41,7 @@ jobs:
 
       - name: Bump version
         run: |
-          pnpm --filter @tosuapp/lazer-calculator* exec npm version pre${{ inputs.level }} --preid="$(date +\%Y\%m\%d)-${{ github.ref_name }}"
+          pnpm -r --include-workspace-root exec npm version pre${{ inputs.level }} --preid="$(date +\%Y\%m\%d)-${{ github.ref_name }}"
         env:
           NPM_CONFIG_GIT_TAG_VERSION: false
 

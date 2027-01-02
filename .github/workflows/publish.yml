@@ -40,7 +40,6 @@ jobs:
 
       - name: Read version
         id: version
-        working-directory: ./lib
         run: echo version=$(npm pkg get version | tr -d '"') >> $GITHUB_OUTPUT
 
       - name: Publish to npm
@@ -98,7 +97,7 @@ jobs:
         run: pnpm build:napi
 
       - name: Publish to npm
-        run: pnpm publish --filter @tosuapp/lazer-calculator-${{ matrix.platform.name }} --access public
+        run: pnpm publish --filter @tosuapp/pp-calculator-${{ matrix.platform.name }} --access public
         env:
           NPM_CONFIG_DRY_RUN: ${{ !inputs.execute && 'true' || 'false' }}
           NPM_CONFIG_PROVENANCE: true
@@ -141,7 +140,7 @@ jobs:
         run: pnpm run build:wasm
 
       - name: Publish to npm
-        run: pnpm publish --filter @tosuapp/lazer-calculator-wasm --access public
+        run: pnpm publish --filter @tosuapp/pp-calculator-wasm --access public
         env:
           NPM_CONFIG_DRY_RUN: ${{ !inputs.execute && 'true' || 'false' }}
           NPM_CONFIG_PROVENANCE: true
@@ -172,10 +171,10 @@ jobs:
           cache: "pnpm"
 
       - name: Install dependencies
-        run: pnpm install --filter @tosuapp/lazer-calculator-prebuilt
+        run: pnpm install --filter @tosuapp/pp-calculator-prebuilt
 
       - name: Publish to npm
-        run: pnpm publish --filter @tosuapp/lazer-calculator-prebuilt --access public
+        run: pnpm publish --filter @tosuapp/pp-calculator-prebuilt --access public
         env:
           NPM_CONFIG_DRY_RUN: ${{ !inputs.execute && 'true' || 'false' }}
           NPM_CONFIG_PROVENANCE: true
