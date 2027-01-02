@@ -38,4 +38,13 @@ jobs:
         run: pnpm test --report-gh
 
       - name: Build native module
-        run: pnpm run build
+        run: pnpm run build:napi
+
+      - name: Setup Emscripten
+        uses: emscripten-core/setup-emsdk@v16
+        with:
+          # Version NativeAOT-LLVM is built with
+          version: 3.1.56
+
+      - name: Build wasm module
+        run: pnpm run build:wasm

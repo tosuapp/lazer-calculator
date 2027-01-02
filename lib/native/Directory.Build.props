@@ -1,0 +1,7 @@
+<Project>
+  <!-- AOT build group -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)obj/wasm/</BaseIntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;dist/**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,47 @@
+<Project>
+  <PropertyGroup>
+    <IlcLlvmVersion>10.0.0-rc.1.26357.1</IlcLlvmVersion>
+    <WasmGlueDir>$(MSBuildThisFileDirectory)</WasmGlueDir>
+    <EmnapiDir Condition="'$(EmnapiDir)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'node_modules', 'emnapi'))</EmnapiDir>
+
+    <!-- The only feed publishing NativeAOT-LLVM -->
+    <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);https://pkgs.dev.azure.com/dnceng/public/_packaging/dotnet-experimental/nuget/v3/index.json</RestoreAdditionalProjectSources>
+
+    <!-- NativeAOT-LLVM is not integrated into the SDK and brings its own targets -->
+    <PublishAot>false</PublishAot>
+    <PublishNodeModule>false</PublishNodeModule>
+    <NativeLib>Shared</NativeLib>
+    <SelfContained>true</SelfContained>
+    <MSBuildEnableWorkloadResolver>false</MSBuildEnableWorkloadResolver>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <!-- The compiler throws on every method when given its bundled profile data (10.0.0-rc.1) -->
+    <IlcPgoOptimize>false</IlcPgoOptimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.DotNet.ILCompiler.LLVM" Version="$(IlcLlvmVersion)" />
+    <PackageReference Include="runtime.$(NETCoreSdkPortableRuntimeIdentifier).Microsoft.DotNet.ILCompiler.LLVM" Version="$(IlcLlvmVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <IlcArg Include="--substitution:$(WasmGlueDir)ILLink.Substitutions.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <LinkerArg Include="&quot;$(WasmGlueDir.Replace('\', '/'))napi_shim.c&quot;" />
+    <LinkerArg Include="-I&quot;$(EmnapiDir.Replace('\', '/'))include/node&quot;" />
+    <LinkerArg Include="-L&quot;$(EmnapiDir.Replace('\', '/'))lib/wasm32-emscripten&quot;" />
+    <LinkerArg Include="-lemnapi-basic" />
+    <LinkerArg Include="--js-library &quot;$(EmnapiDir.Replace('\', '/'))dist/library_napi.js&quot;" />
+    <LinkerArg Include="-sMODULARIZE=1" />
+    <LinkerArg Include="-sEXPORT_ES6=1" />
+    <LinkerArg Include="-sENVIRONMENT=web,worker,node" />
+    <LinkerArg Include="-sALLOW_TABLE_GROWTH=1" />
+    <LinkerArg Include="-sEXPORTED_RUNTIME_METHODS=emnapiInit" />
+  </ItemGroup>
+
+  <!-- Linker inputs above are plain arguments and not tracked, so always relink -->
+  <Target Name="ForceWasmRelink" BeforeTargets="LinkNativeLlvm">
+    <Delete Files="$(NativeBinary)" />
+  </Target>
+</Project>

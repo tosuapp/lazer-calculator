@@ -17,10 +17,18 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <XmlResolverIsNetworkingEnabledByDefault>false</XmlResolverIsNetworkingEnabledByDefault>
     <!-- Size settings -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <InvariantTimezone>true</InvariantTimezone>
     <OptimizationPreference>Size</OptimizationPreference>
     <!-- No pdb in the published output (it was 164 MB and is never shipped) -->
     <DebugType>none</DebugType>
   </PropertyGroup>
+
+  <!-- WebAssembly build -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
+    <PublishDir>dist/wasm</PublishDir>
+  </PropertyGroup>
+  <Import Project="wasm/wasm.props" Condition="'$(RuntimeIdentifier)' == 'browser-wasm'" />
 
   <ItemGroup>
     <EmbeddedResource Include="ILLink.Descriptors.xml">
