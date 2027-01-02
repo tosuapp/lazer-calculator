@@ -32,7 +32,7 @@ importers:
 
   packages/linux-x64: {}
 
-  packages/universal:
+  packages/napi:
     optionalDependencies:
       '@tosuapp/pp-calculator-linux-x64':
         specifier: workspace:*
