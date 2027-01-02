@@ -1,5 +1,5 @@
 From 1bc93aaa2c62df05a40e1fb6b25648b540d8e126 Mon Sep 17 00:00:00 2001
-From: storycraft <storycraft@pancake.sh>
+From: storycraft <me@pancake.sh>
 Date: Sat, 4 Apr 2026 14:19:10 +0900
 Subject: [PATCH 01/11] Gradual diff calculator
 
@@ -283,7 +283,7 @@ index 0000000..8328634
 
 
 From e5b752aa0327b6a55a6a2ee254483e715a88df0b Mon Sep 17 00:00:00 2001
-From: storycraft <storycraft@pancake.sh>
+From: storycraft <me@pancake.sh>
 Date: Sat, 4 Apr 2026 20:57:13 +0900
 Subject: [PATCH 02/11] Split CreateDifficultyAttributes
 
@@ -331,7 +331,7 @@ index 8328634..f257406 100644
 
 
 From 422924c8f28cfacd72005b6005f3f842220a60c5 Mon Sep 17 00:00:00 2001
-From: storycraft <storycraft@pancake.sh>
+From: storycraft <me@pancake.sh>
 Date: Sat, 4 Apr 2026 22:55:51 +0900
 Subject: [PATCH 03/11] Add updateDifficultyHitObjects for handling on advance
  and skip
@@ -426,7 +426,7 @@ index f257406..3f10011 100644
 
 
 From 8789d2733d24a7daea8bb1e37635becf0eec19d9 Mon Sep 17 00:00:00 2001
-From: storycraft <storycraft@pancake.sh>
+From: storycraft <me@pancake.sh>
 Date: Sat, 4 Apr 2026 23:02:03 +0900
 Subject: [PATCH 04/11] Fix update by clamping to last hit object
 
@@ -457,7 +457,7 @@ index 3f10011..e01592e 100644
 
 
 From bff58ec8bdeddc4674a3d8090fa574a0c7816605 Mon Sep 17 00:00:00 2001
-From: storycraft <storycraft@pancake.sh>
+From: storycraft <me@pancake.sh>
 Date: Thu, 9 Apr 2026 17:06:18 +0900
 Subject: [PATCH 05/11] Fix gradual last object offset
 
@@ -488,7 +488,7 @@ index e01592e..f7d4286 100644
 
 
 From 5ad927c00b6e085aa9de59ab7dc325db9a620b77 Mon Sep 17 00:00:00 2001
-From: storycraft <storycraft@pancake.sh>
+From: storycraft <me@pancake.sh>
 Date: Thu, 21 May 2026 13:22:49 +0900
 Subject: [PATCH 06/11] Remove UnhandledEventLines
 
@@ -515,7 +515,7 @@ index f7d4286..c804f2d 100644
 
 
 From e63f0a595986c68d591b6051196c2834cb9735f3 Mon Sep 17 00:00:00 2001
-From: storycraft <storycraft@pancake.sh>
+From: storycraft <me@pancake.sh>
 Date: Mon, 15 Jun 2026 21:31:01 +0900
 Subject: [PATCH 07/11] Expose progressive beatmap
 
@@ -541,7 +541,7 @@ index c804f2d..4fb6a56 100644
 
 
 From 317d0d7bc1643310f4a6cd451cb5721f22780a8d Mon Sep 17 00:00:00 2001
-From: storycraft <storycraft@pancake.sh>
+From: storycraft <me@pancake.sh>
 Date: Tue, 16 Jun 2026 13:57:42 +0900
 Subject: [PATCH 08/11] Fix SkipToTime to correctly skip only ended objects
 
@@ -582,7 +582,7 @@ index 4fb6a56..b0665e1 100644
 
 
 From b3ca3f4555740d02bcd25305752cb14f090d3c0e Mon Sep 17 00:00:00 2001
-From: storycraft <storycraft@pancake.sh>
+From: storycraft <me@pancake.sh>
 Date: Sun, 21 Jun 2026 13:27:14 +0900
 Subject: [PATCH 09/11] remove obsolete clockRate
 
@@ -654,7 +654,7 @@ index b0665e1..ee539d9 100644
 
 
 From 36e100a83ddf375052daf80e46edaadc8599f9b6 Mon Sep 17 00:00:00 2001
-From: storycraft <storycraft@pancake.sh>
+From: storycraft <me@pancake.sh>
 Date: Mon, 22 Jun 2026 16:11:23 +0900
 Subject: [PATCH 10/11] Expose difficulty hit objects
 
@@ -705,7 +705,7 @@ index ee539d9..24963af 100644
 
 
 From 6c0208a1636b2301ccee6a08f49501eea6f038ef Mon Sep 17 00:00:00 2001
-From: storycraft <storycraft@pancake.sh>
+From: storycraft <me@pancake.sh>
 Date: Wed, 15 Jul 2026 16:25:05 +0900
 Subject: [PATCH 11/11] Use interface wrapper and remove duplicate
  ProgressiveCalculationBeatmap
