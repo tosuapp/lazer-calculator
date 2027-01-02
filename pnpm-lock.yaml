@@ -30,24 +30,17 @@ importers:
         specifier: ^4.22.3
         version: 4.22.3
 
-  prebuilts/linux-x64: {}
+  packages/linux-x64: {}
 
-  prebuilts/universal:
-    optionalDependencies:
-      '@tosuapp/lazer-calculator-linux-x64':
-        specifier: workspace:*
-        version: link:../linux-x64
-      '@tosuapp/lazer-calculator-win32-x64':
-        specifier: workspace:*
-        version: link:../win32-x64
+  packages/universal: {}
 
-  prebuilts/wasm:
+  packages/wasm:
     dependencies:
       '@emnapi/runtime':
         specifier: 1.11.3
         version: 1.11.3
 
-  prebuilts/win32-x64: {}
+  packages/win32-x64: {}
 
 packages:
 
