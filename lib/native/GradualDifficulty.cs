@@ -9,14 +9,13 @@ using osu.Game.Rulesets.Mods;
 namespace binding;
 
 [JSExport]
-public class GradualDifficulty : IDisposable
+public sealed class GradualDifficulty : IDisposable
 {
     private readonly Ruleset ruleset;
     private readonly Mod[] mods;
     private GradualDifficultyEnumerator? inner;
 
-    private GradualDifficultyEnumerator Inner =>
-        inner ?? throw new ObjectDisposedException(nameof(GradualDifficulty));
+    private GradualDifficultyEnumerator Inner => inner ?? throw new ObjectDisposedException(nameof(GradualDifficulty));
 
     internal GradualDifficulty(Ruleset ruleset, Mod[] mods, GradualDifficultyEnumerator inner)
     {
@@ -24,6 +23,11 @@ public class GradualDifficulty : IDisposable
         this.mods = mods;
         this.inner = inner;
     }
+
+    /// <summary>
+    /// Release the calculator. The instance cannot be used afterwards.
+    /// </summary>
+    public void Dispose() => inner = null;
 
     public bool Advance()
     {
@@ -83,20 +87,4 @@ public class GradualDifficulty : IDisposable
     /// Gets the strains of the current difficulty section.
     /// </summary>
     public StrainsData GetCurrentStrains() => StrainsData.FromEnumerator(Inner);
-
-    /// <summary>
-    /// Releases the underlying gradual difficulty enumerator and its progressive
-    /// beatmap state.
-    /// </summary>
-    /// <remarks>
-    /// The JS proxy created for this instance keeps the .NET object alive across the
-    /// interop boundary, so the enumerator (which references the playable beatmap and
-    /// every difficulty hit object/skill) would otherwise remain rooted for the module
-    /// lifetime. Call this once the instance is no longer needed. The instance must not
-    /// be used afterwards.
-    /// </remarks>
-    public void Dispose()
-    {
-        inner = null;
-    }
 }

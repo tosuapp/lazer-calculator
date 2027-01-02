@@ -19,14 +19,13 @@ namespace binding;
 /// A beatmap with a ruleset and applied mods.
 /// </summary>
 [JSExport]
-public class PlayBeatmap : IDisposable
+public sealed class PlayBeatmap : IDisposable
 {
     private FlatWorkingBeatmap? workingBeatmap;
 
-    internal IBeatmap Beatmap => Working.Beatmap;
+    private FlatWorkingBeatmap WorkingBeatmap => workingBeatmap ?? throw new ObjectDisposedException(nameof(PlayBeatmap));
 
-    private FlatWorkingBeatmap Working =>
-        workingBeatmap ?? throw new ObjectDisposedException(nameof(PlayBeatmap));
+    internal IBeatmap Beatmap => WorkingBeatmap.Beatmap;
 
     internal readonly Ruleset ruleset;
 
@@ -42,6 +41,15 @@ public class PlayBeatmap : IDisposable
         this.workingBeatmap = workingBeatmap;
         this.ruleset = ruleset;
         Mods = [];
+    }
+
+    /// <summary>
+    /// Release the beatmap. The instance cannot be used afterwards.
+    /// </summary>
+    public void Dispose()
+    {
+        workingBeatmap = null;
+        InvalidatePlayableBeatmap();
     }
 
     /// <summary>
@@ -72,7 +80,7 @@ public class PlayBeatmap : IDisposable
             return cachedPlayableBeatmap;
         }
 
-        return cachedPlayableBeatmap = Working.GetPlayableBeatmap(
+        return cachedPlayableBeatmap = WorkingBeatmap.GetPlayableBeatmap(
             ruleset.RulesetInfo,
             Mods,
             CancellationToken.None
@@ -100,7 +108,7 @@ public class PlayBeatmap : IDisposable
             return null;
         }
 
-        return new(Working, ruleset);
+        return new(WorkingBeatmap, ruleset);
     }
 
     /// <summary>
@@ -108,7 +116,7 @@ public class PlayBeatmap : IDisposable
     /// </summary>
     /// <returns></returns>
     public BeatmapDifficultyData GetOriginalBeatmapDifficulty() =>
-        BeatmapDifficultyData.FromDifficulty(Working.BeatmapInfo.Difficulty);
+        BeatmapDifficultyData.FromDifficulty(WorkingBeatmap.BeatmapInfo.Difficulty);
 
     /// <summary>
     /// Get beatmap difficulty with current mods applied
@@ -130,7 +138,7 @@ public class PlayBeatmap : IDisposable
             ruleset,
             Mods,
             ruleset.CreateDifficultyCalculator(
-                new DiffWorkingBeatmap(Working.Beatmap, GetPlayableBeatmap())
+                new DiffWorkingBeatmap(WorkingBeatmap.Beatmap, GetPlayableBeatmap())
             ).CreateGradualDifficulty(Mods)
         );
     }
@@ -152,7 +160,7 @@ public class PlayBeatmap : IDisposable
         return PerformanceAttrsData.FromAttrs(
             calc.Calculate(
                 score.ToPerformanceScoreInfo(this),
-                attrs.InnerAttrs
+                attrs.Inner
             )
         );
     }
@@ -211,27 +219,6 @@ public class PlayBeatmap : IDisposable
         }
 
         return null;
-    }
-
-    /// Releases the decoded beatmap and any cached playable beatmap.
-    /// </summary>
-    /// <remarks>
-    /// The JS proxy created for this instance keeps the .NET object alive across the
-    /// interop boundary, so relying on GC alone retains the entire beatmap object
-    /// graph (tens of MB per map). Calling this after the beatmap is no longer needed
-    /// drops the heavy references deterministically. The instance must not be used
-    /// afterwards.
-    /// </remarks>
-    public void Dispose()
-    {
-        if (workingBeatmap is null)
-        {
-            return;
-        }
-
-        cachedPlayableBeatmap = null;
-        Mods = [];
-        workingBeatmap = null;
     }
 
     /// <summary>
