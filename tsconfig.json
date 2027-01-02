@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "lib": [
-      "ES2023"
+      "ES2023",
+      "webworker"
     ],
     "types": [
       "node"
@@ -9,7 +10,6 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "allowJs": true,
-    "esModuleInterop": true,
     "noEmit": true,
     "strict": true,
     "target": "ES2020"

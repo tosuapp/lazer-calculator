@@ -1,15 +1,15 @@
-// Update osu! entry in lib/package.json
-// Usage: `pnpm set-vendor [repository] [revision]`
+// Update osu! entry in package.json
+// Usage: `pnpm set-vendor [revision] [repository]`
 // Env variables VENDOR_REPOSITORY and VENDOR_REVISION can be used and preferred over arguments.
 import PackageJson from '@npmcli/package-json';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 
-const packageJson = await PackageJson.load('./lib');
+const packageJson = await PackageJson.load('.');
 
 // Update osu repository and revision from command line arguments, or use defaults
-const repository = process.env.VENDOR_REPOSITORY ?? process.argv[2] ?? 'https://github.com/ppy/osu';
-const revision = await resolveRef(repository, process.env.VENDOR_REVISION ?? process.argv[3] ?? 'HEAD');
+const repository = process.env.VENDOR_REPOSITORY ?? process.argv[3] ?? 'https://github.com/ppy/osu';
+const revision = await resolveRef(repository, process.env.VENDOR_REVISION ?? process.argv[2] ?? 'HEAD');
 
 packageJson.update({
     osu: {

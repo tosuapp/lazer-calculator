@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      '@emnapi/runtime':
+        specifier: 1.11.3
+        version: 1.11.3
       '@npmcli/package-json':
         specifier: ^7.0.5
         version: 7.0.5
@@ -17,40 +20,34 @@ importers:
       '@types/npmcli__package-json':
         specifier: ^4.0.4
         version: 4.0.4
-      tsx:
-        specifier: ^4.22.3
-        version: 4.22.3
-
-  lib:
-    devDependencies:
-      '@emnapi/runtime':
-        specifier: 1.11.3
-        version: 1.11.3
       emnapi:
         specifier: 1.11.3
         version: 1.11.3
       node-api-dotnet:
         specifier: ^0.9.48
         version: 0.9.48
+      tsx:
+        specifier: ^4.22.3
+        version: 4.22.3
 
-  prebuilts/linux-x64: {}
+  packages/linux-x64: {}
 
-  prebuilts/universal:
+  packages/napi:
     optionalDependencies:
-      '@tosuapp/lazer-calculator-linux-x64':
+      '@tosuapp/pp-calculator-linux-x64':
         specifier: workspace:*
         version: link:../linux-x64
-      '@tosuapp/lazer-calculator-win32-x64':
+      '@tosuapp/pp-calculator-win32-x64':
         specifier: workspace:*
         version: link:../win32-x64
 
-  prebuilts/wasm:
+  packages/wasm:
     dependencies:
       '@emnapi/runtime':
         specifier: 1.11.3
         version: 1.11.3
 
-  prebuilts/win32-x64: {}
+  packages/win32-x64: {}
 
 packages:
 

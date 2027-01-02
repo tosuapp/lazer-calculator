@@ -1,5 +1,5 @@
 {
-  "name": "@tosuapp/lazer-calculator-prebuilt",
+  "name": "@tosuapp/pp-calculator",
   "version": "0.7.0-20260924-main.0",
   "description": "Platform universal prebuilt AOT lazer pp calculator for tosu",
   "author": "storycraft <me@pancake.sh>",
@@ -8,8 +8,8 @@
   "main": "index.js",
   "types": "types.d.ts",
   "optionalDependencies": {
-    "@tosuapp/lazer-calculator-win32-x64": "workspace:*",
-    "@tosuapp/lazer-calculator-linux-x64": "workspace:*"
+    "@tosuapp/pp-calculator-win32-x64": "workspace:*",
+    "@tosuapp/pp-calculator-linux-x64": "workspace:*"
   },
   "os": [
     "win32",

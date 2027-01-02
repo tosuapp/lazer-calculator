@@ -1,10 +1,10 @@
-[![Npm][prebuilt-npm-badge]][prebuilt-npm-url]
 [![Npm][npm-badge]][npm-url]
+[![Npm wasm][wasm-npm-badge]][wasm-npm-url]
 
-[prebuilt-npm-badge]: https://img.shields.io/npm/v/@tosuapp/lazer-calculator-prebuilt
-[prebuilt-npm-url]: https://www.npmjs.com/package/@tosuapp/lazer-calculator-prebuilt
-[npm-badge]: https://img.shields.io/npm/v/@tosuapp/lazer-calculator
-[npm-url]: https://www.npmjs.com/package/@tosuapp/lazer-calculator
+[npm-badge]: https://img.shields.io/npm/v/@tosuapp/pp-calculator
+[npm-url]: https://www.npmjs.com/package/@tosuapp/pp-calculator
+[wasm-npm-badge]: https://img.shields.io/npm/v/@tosuapp/pp-calculator-wasm
+[wasm-npm-url]: https://www.npmjs.com/package/@tosuapp/pp-calculator-wasm
 
 # Tosu lazer pp calculator
 osu!lazer Node.js napi and wasm binding with various utilities for calculating performance points and difficulty.
@@ -33,11 +33,13 @@ Example: 0.5.0-20260727-main.0
   
 ## Development
 ### Project Structure
-* `lib/vendor`: Vendored osu!lazer repository with local patches applied.
-* `lib/patches`: osu!lazer local patches for gradual calculation and skill strains.
-* `lib/native`: Main source code, shared by the native and WebAssembly builds.
-* `lib/native/wasm`: Build settings and glue for WebAssembly. Independent of the api.
-* `prebuilts/wasm`: WebAssembly npm package.
+* `vendor`: Vendored osu!lazer repository with local patches applied.
+* `patches`: osu!lazer local patches for gradual calculation and skill strains.
+* `native`: Main source code, shared by the native and WebAssembly builds.
+* `native/wasm`: Build settings and glue for WebAssembly. Independent of the api.
+* `packages/napi`: Platform universal napi npm package. Loads the package for the current platform.
+* `packages/win32-x64`, `packages/linux-x64`: Platform specific napi npm packages.
+* `packages/wasm`: WebAssembly npm package.
 
 ### Requirements
 * Node.js >= 24
@@ -58,15 +60,10 @@ pnpm build
 ```
 Use `pnpm build:napi` or `pnpm build:wasm` to build only one of them. Do not run both at the same time, they share the restore output of the vendored projects.
 
-3. To use the WebAssembly build as a package, copy it to `prebuilts/wasm`:
-```bash
-pnpm copy-wasm
-```
-
 ## Scripts
 * Updating vendored osu!lazer repository:
 ```bash
-pnpm set-vendor <repository_url> <branch or commit hash>
+pnpm set-vendor \[branch or commit hash\] \[repository_url\]
 ```
 You can also use `update-vendor` Github Actions.
 
@@ -74,8 +71,8 @@ You can also use `update-vendor` Github Actions.
 ```bash
 pnpm create-patch
 ```
-To create a patch, create changes and make commits in `lib/vendor` and run the command above.
-The created patch is in `lib/patches` directory.
+To create a patch, create changes and make commits in `vendor` and run the command above.
+The created patch is in `patches` directory.
 
 ## License
 This project is licensed under the LGPL-3.0 License.

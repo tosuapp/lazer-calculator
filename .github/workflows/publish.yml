@@ -15,53 +15,7 @@ env:
   NPM_CONFIG_TAG: ${{ github.ref_name == 'main' && 'latest' || github.ref_name }}
 
 jobs:
-  publish:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
-    steps:
-      - name: Setup ci
-        run: |
-          git config --global user.name "Github Actions"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      - uses: actions/checkout@v6
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24.x
-          registry-url: "https://registry.npmjs.org"
-          cache: "pnpm"
-
-      - name: Read version
-        id: version
-        working-directory: ./lib
-        run: echo version=$(npm pkg get version | tr -d '"') >> $GITHUB_OUTPUT
-
-      - name: Publish to npm
-        run: pnpm publish --filter @tosuapp/lazer-calculator --access public
-        env:
-          NPM_CONFIG_DRY_RUN: ${{ !inputs.execute && 'true' || 'false' }}
-          NPM_CONFIG_PROVENANCE: true
-          NPM_CONFIG_PUBLISH_BRANCH: ${{ github.ref_name }}
-
-      - name: Release
-        if: ${{ inputs.execute }}
-        uses: softprops/action-gh-release@v2
-        with:
-          name: "v${{ steps.version.outputs.version }}"
-          draft: false
-          generate_release_notes: true
-          make_latest: true
-          tag_name: "v${{ steps.version.outputs.version }}"
-          target_commitish: "${{ github.ref }}"
-
-  publish-prebuilts:
+  publish-napi:
     strategy:
       matrix:
         platform:
@@ -70,7 +24,6 @@ jobs:
             { ci: "ubuntu-latest", name: "linux-x64" },
           ]
     runs-on: ${{ matrix.platform.ci }}
-    needs: publish
     permissions:
       id-token: write
     steps:
@@ -94,11 +47,11 @@ jobs:
       - name: Install dependencies and run postinstall
         run: pnpm install
 
-      - name: Copy artifacts
-        run: cp lib/native/dist/binding.node prebuilts/${{ matrix.platform.name }} && cp lib/native/dist/binding.d.ts prebuilts/${{ matrix.platform.name }}
-        
+      - name: Build napi module
+        run: pnpm build:napi
+
       - name: Publish to npm
-        run: pnpm publish --filter @tosuapp/lazer-calculator-${{ matrix.platform.name }} --access public
+        run: pnpm publish --filter @tosuapp/pp-calculator-${{ matrix.platform.name }} --access public
         env:
           NPM_CONFIG_DRY_RUN: ${{ !inputs.execute && 'true' || 'false' }}
           NPM_CONFIG_PROVENANCE: true
@@ -107,7 +60,6 @@ jobs:
 
   publish-wasm:
     runs-on: ubuntu-latest
-    needs: publish
     permissions:
       id-token: write
     steps:
@@ -140,20 +92,17 @@ jobs:
       - name: Build wasm module
         run: pnpm run build:wasm
 
-      - name: Copy artifacts
-        run: pnpm run copy-wasm
-
       - name: Publish to npm
-        run: pnpm publish --filter @tosuapp/lazer-calculator-wasm --access public
+        run: pnpm publish --filter @tosuapp/pp-calculator-wasm --access public
         env:
           NPM_CONFIG_DRY_RUN: ${{ !inputs.execute && 'true' || 'false' }}
           NPM_CONFIG_PROVENANCE: true
           NPM_CONFIG_PUBLISH_BRANCH: ${{ github.ref_name }}
           NPM_CONFIG_GIT_CHECKS: false
 
-  publish-universal-prebuilt:
+  publish-universal:
     runs-on: ubuntu-latest
-    needs: publish-prebuilts
+    needs: publish-napi
     permissions:
       id-token: write
     steps:
@@ -175,11 +124,34 @@ jobs:
           cache: "pnpm"
 
       - name: Install dependencies
-        run: pnpm install --filter @tosuapp/lazer-calculator-prebuilt
+        run: pnpm install --filter @tosuapp/pp-calculator
 
       - name: Publish to npm
-        run: pnpm publish --filter @tosuapp/lazer-calculator-prebuilt --access public
+        run: pnpm publish --filter @tosuapp/pp-calculator --access public
         env:
           NPM_CONFIG_DRY_RUN: ${{ !inputs.execute && 'true' || 'false' }}
           NPM_CONFIG_PROVENANCE: true
           NPM_CONFIG_PUBLISH_BRANCH: ${{ github.ref_name }}
+
+  release:
+    if: ${{ inputs.execute }}
+    runs-on: ubuntu-latest
+    needs: [publish-universal, publish-wasm]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Read version
+        id: version
+        run: echo version=$(npm pkg get version | tr -d '"') >> $GITHUB_OUTPUT
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "v${{ steps.version.outputs.version }}"
+          draft: false
+          generate_release_notes: true
+          make_latest: true
+          tag_name: "v${{ steps.version.outputs.version }}"
+          target_commitish: "${{ github.ref }}"
