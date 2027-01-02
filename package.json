@@ -3,14 +3,13 @@
   "private": true,
   "license": "LGPL-3.0-only",
   "scripts": {
-    "postinstall": "node postinstall.mjs && npm run build:napi",
+    "postinstall": "node postinstall.mjs",
     "create-patch": "git -C vendor format-patch -m patch-head --stdout > ./patches/0001-Gradual-diff-calculator.patch",
     "set-vendor": "tsx ./scripts/set-vendor.mts",
-    "copy-wasm": "tsx ./scripts/copy-wasm.mts",
     "test": "dotnet run --project native.Tests",
     "build": "pnpm build:napi && pnpm build:wasm",
-    "build:napi": "dotnet publish native --ucr",
-    "build:wasm": "dotnet publish native -r browser-wasm"
+    "build:napi": "dotnet publish native --ucr && tsx ./scripts/postbuild-napi.mts",
+    "build:wasm": "dotnet publish native -r browser-wasm && tsx ./scripts/postbuild-wasm.mts"
   },
   "devDependencies": {
     "@npmcli/package-json": "^7.0.5",

@@ -58,11 +58,6 @@ pnpm build
 ```
 Use `pnpm build:napi` or `pnpm build:wasm` to build only one of them. Do not run both at the same time, they share the restore output of the vendored projects.
 
-3. To use the WebAssembly build as a package, copy it to `prebuilts/wasm`:
-```bash
-pnpm copy-wasm
-```
-
 ## Scripts
 * Updating vendored osu!lazer repository:
 ```bash
