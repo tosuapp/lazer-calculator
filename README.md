@@ -63,7 +63,7 @@ Use `pnpm build:napi` or `pnpm build:wasm` to build only one of them. Do not run
 ## Scripts
 * Updating vendored osu!lazer repository:
 ```bash
-pnpm set-vendor \[branch or commit hash\] \[repository_url\]
+pnpm set-vendor [branch or commit hash] [repository_url]
 ```
 You can also use `update-vendor` Github Actions.
 
