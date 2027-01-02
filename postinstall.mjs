@@ -27,33 +27,17 @@ async function postinstall() {
     await run('git', ['-C', 'vendor', 'branch', 'patch-head']);
 
     // Apply patches
-    if (await checkDevMarker()) {
-        await run(
-            'git',
-            [
-                '-C',
-                'vendor',
-                'am',
-                '--whitespace=fix',
-                '-3',
-                '../patches/0001-Gradual-diff-calculator.patch',
-            ]
-        );
-    } else {
-        // user may not have set identity in production, so use apply instead of am
-        await run(
-            'git',
-            [
-                '-C',
-                'vendor',
-                'apply',
-                '--whitespace=fix',
-                '-C0',
-                '-3',
-                '../patches/0001-Gradual-diff-calculator.patch',
-            ]
-        );
-    }
+    await run(
+        'git',
+        [
+            '-C',
+            'vendor',
+            'am',
+            '--whitespace=fix',
+            '-3',
+            '../patches/0001-Gradual-diff-calculator.patch',
+        ]
+    );
 }
 
 /**
@@ -81,17 +65,5 @@ async function run(command, args) {
 
     if (code !== 0) {
         throw new Error(`Command "${command} ${args.join(' ')}" exited with code ${code ?? signal}`);
-    }
-}
-
-/**
- * Check if .dev-marker file exists, which indicates that the user is in local environment.
- */
-async function checkDevMarker() {
-    try {
-        await access('.dev-marker', F_OK);
-        return true;
-    } catch {
-        return false;
     }
 }

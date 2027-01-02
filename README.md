@@ -66,7 +66,7 @@ pnpm copy-wasm
 ## Scripts
 * Updating vendored osu!lazer repository:
 ```bash
-pnpm set-vendor <repository_url> <branch or commit hash>
+pnpm set-vendor \[branch or commit hash\] \[repository_url\]
 ```
 You can also use `update-vendor` Github Actions.
 
