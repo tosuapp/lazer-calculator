@@ -19,11 +19,13 @@ namespace binding;
 /// A beatmap with a ruleset and applied mods.
 /// </summary>
 [JSExport]
-public class PlayBeatmap
+public sealed class PlayBeatmap : IDisposable
 {
-    private readonly FlatWorkingBeatmap workingBeatmap;
+    private FlatWorkingBeatmap? workingBeatmap;
 
-    internal IBeatmap Beatmap => workingBeatmap.Beatmap;
+    private FlatWorkingBeatmap WorkingBeatmap => workingBeatmap ?? throw new ObjectDisposedException(nameof(PlayBeatmap));
+
+    internal IBeatmap Beatmap => WorkingBeatmap.Beatmap;
 
     internal readonly Ruleset ruleset;
 
@@ -39,6 +41,15 @@ public class PlayBeatmap
         this.workingBeatmap = workingBeatmap;
         this.ruleset = ruleset;
         Mods = [];
+    }
+
+    /// <summary>
+    /// Release the beatmap. The instance cannot be used afterwards.
+    /// </summary>
+    public void Dispose()
+    {
+        workingBeatmap = null;
+        InvalidatePlayableBeatmap();
     }
 
     /// <summary>
@@ -69,7 +80,7 @@ public class PlayBeatmap
             return cachedPlayableBeatmap;
         }
 
-        return cachedPlayableBeatmap = workingBeatmap.GetPlayableBeatmap(
+        return cachedPlayableBeatmap = WorkingBeatmap.GetPlayableBeatmap(
             ruleset.RulesetInfo,
             Mods,
             CancellationToken.None
@@ -97,7 +108,7 @@ public class PlayBeatmap
             return null;
         }
 
-        return new(workingBeatmap, ruleset);
+        return new(WorkingBeatmap, ruleset);
     }
 
     /// <summary>
@@ -105,7 +116,7 @@ public class PlayBeatmap
     /// </summary>
     /// <returns></returns>
     public BeatmapDifficultyData GetOriginalBeatmapDifficulty() =>
-        BeatmapDifficultyData.FromDifficulty(workingBeatmap.BeatmapInfo.Difficulty);
+        BeatmapDifficultyData.FromDifficulty(WorkingBeatmap.BeatmapInfo.Difficulty);
 
     /// <summary>
     /// Get beatmap difficulty with current mods applied
@@ -127,7 +138,7 @@ public class PlayBeatmap
             ruleset,
             Mods,
             ruleset.CreateDifficultyCalculator(
-                new DiffWorkingBeatmap(workingBeatmap.Beatmap, GetPlayableBeatmap())
+                new DiffWorkingBeatmap(WorkingBeatmap.Beatmap, GetPlayableBeatmap())
             ).CreateGradualDifficulty(Mods)
         );
     }
