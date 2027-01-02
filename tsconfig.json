@@ -9,7 +9,6 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "allowJs": true,
-    "esModuleInterop": true,
     "noEmit": true,
     "strict": true,
     "target": "ES2020"
