@@ -2,7 +2,7 @@
   "name": "@tosuapp/pp-calculator-wasm",
   "version": "0.7.0-20260924-main.0",
   "description": "WebAssembly build of AOT lazer pp calculator for browsers and nodejs",
-  "author": "storycraft <storycraft@pancake.sh>",
+  "author": "storycraft <me@pancake.sh>",
   "license": "LGPL-3.0-only",
   "repository": "github:tosuapp/lazer-calculator",
   "type": "module",
