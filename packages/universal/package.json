@@ -8,8 +8,8 @@
   "main": "index.js",
   "types": "types.d.ts",
   "optionalDependencies": {
-    "@tosuapp/lazer-calculator-win32-x64": "workspace:*",
-    "@tosuapp/lazer-calculator-linux-x64": "workspace:*"
+    "@tosuapp/pp-calculator-win32-x64": "workspace:*",
+    "@tosuapp/pp-calculator-linux-x64": "workspace:*"
   },
   "os": [
     "win32",

@@ -32,7 +32,14 @@ importers:
 
   packages/linux-x64: {}
 
-  packages/universal: {}
+  packages/universal:
+    optionalDependencies:
+      '@tosuapp/pp-calculator-linux-x64':
+        specifier: workspace:*
+        version: link:../linux-x64
+      '@tosuapp/pp-calculator-win32-x64':
+        specifier: workspace:*
+        version: link:../win32-x64
 
   packages/wasm:
     dependencies:
